@@ -19,7 +19,7 @@ public static class CleanerExcludeStore
     {
         try
         {
-            return IsExcluded(path, SettingsService.Load().CleanerExcludedPaths);
+            return IsExcluded(path, SettingsService.CleanerExclusions);
         }
         catch (Exception ex)
         {

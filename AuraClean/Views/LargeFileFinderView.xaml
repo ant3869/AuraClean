@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraClean.Views.LargeFileFinderView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:AuraClean.Converters"
              xmlns:helpers="clr-namespace:AuraClean.Helpers">
@@ -18,8 +19,8 @@
                     helpers:AnimationHelper.AnimateOnVisible="True"
                     helpers:AnimationHelper.StaggerIndex="0">
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <materialDesign:PackIcon Kind="FileFind" Width="16" Height="16"
+                <Border Style="{StaticResource AuraPageIcon}" TextElement.Foreground="{DynamicResource AuraHueViolet}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <fi:FluentIcon Kind="FileFind" Width="16" Height="16"
                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <TextBlock Text="Large File Finder" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
@@ -97,7 +98,7 @@
                             IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"
                             Padding="24,10">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="Magnify" Width="18" Height="18"
+                            <fi:FluentIcon Kind="Magnify" Width="18" Height="18"
                                                      VerticalAlignment="Center" Margin="0,0,6,0" />
                             <TextBlock Text="Scan" VerticalAlignment="Center" />
                         </StackPanel>
@@ -134,10 +135,9 @@
 
                 <!-- Stats -->
                 <Border Grid.Column="0" Style="{StaticResource AuraCard}"
-                        BorderThickness="3,0,0,0" BorderBrush="{StaticResource AuraAmber}"
                         Padding="14,8" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="File" Foreground="{DynamicResource AuraInfo}"
+                        <fi:FluentIcon Kind="File" Foreground="{DynamicResource AuraInfo}"
                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
                         <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding ResultCount}" FontWeight="SemiBold" FontSize="14"
                                    Foreground="{DynamicResource AuraTextPrimary}" VerticalAlignment="Center" />
@@ -147,10 +147,9 @@
                 </Border>
 
                 <Border Grid.Column="1" Style="{StaticResource AuraCard}"
-                        BorderThickness="3,0,0,0" BorderBrush="{StaticResource AuraAmber}"
                         Padding="14,8" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Harddisk" Foreground="{DynamicResource AuraInfo}"
+                        <fi:FluentIcon Kind="Harddisk" Foreground="{DynamicResource AuraInfo}"
                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
                         <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding FormattedTotalSize}" FontWeight="SemiBold" FontSize="14"
                                    Foreground="{DynamicResource AuraTextPrimary}" VerticalAlignment="Center" />
@@ -176,13 +175,13 @@
 
                 <!-- Actions -->
                 <StackPanel Grid.Column="4" Orientation="Horizontal" Margin="8,0,0,0">
-                    <Border Background="{DynamicResource AuraSurfaceLight}" CornerRadius="8"
+                    <Border Background="{DynamicResource AuraSurfaceLight}" CornerRadius="4"
                             Padding="10,4" VerticalAlignment="Center" Margin="0,0,8,0">
                         <TextBlock FontSize="12" VerticalAlignment="Center">
-                            <Run FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding SelectedCount, Mode=OneWay}" Foreground="{StaticResource AuraAccentPurple}" FontWeight="SemiBold" />
+                            <Run FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding SelectedCount, Mode=OneWay}" Foreground="{DynamicResource AuraAccentPurple}" FontWeight="SemiBold" />
                             <Run Text=" checked" Foreground="{DynamicResource AuraTextSecondary}" />
                             <Run Text=" (" Foreground="{DynamicResource AuraTextMuted}" />
-                            <Run FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding FormattedSelectedSize, Mode=OneWay}" Foreground="{StaticResource AuraWarning}" />
+                            <Run FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding FormattedSelectedSize, Mode=OneWay}" Foreground="{DynamicResource AuraWarning}" />
                             <Run Text=")" Foreground="{DynamicResource AuraTextMuted}" />
                         </TextBlock>
                     </Border>
@@ -219,7 +218,7 @@
                       GridLinesVisibility="Horizontal"
                       HorizontalGridLinesBrush="{DynamicResource AuraBorderSubtle}"
                       RowBackground="Transparent"
-                      AlternatingRowBackground="{StaticResource AuraOverlayFaint}"
+                      AlternatingRowBackground="{DynamicResource AuraOverlayFaint}"
                       HeadersVisibility="Column">
 
                 <DataGrid.Columns>
@@ -252,7 +251,7 @@
                     </DataGridTextColumn>
                     <DataGridTextColumn Header="Size" Binding="{Binding FormattedSize}" Width="100"
                                         IsReadOnly="True"
-                                        Foreground="{StaticResource AuraAccentTeal}"
+                                        Foreground="{DynamicResource AuraAccentTeal}"
                                         SortMemberPath="SizeBytes" />
                     <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="110"
                                         IsReadOnly="True"
@@ -280,7 +279,7 @@
                 <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}"
                              IsIndeterminate="True"
                              Width="48" Height="48"
-                             Foreground="{StaticResource AuraAmber}" />
+                             Foreground="{DynamicResource AuraAmber}" />
                 <TextBlock Text="{Binding ProgressCurrentDir}"
                            Foreground="{DynamicResource AuraTextSecondary}" FontSize="12"
                            HorizontalAlignment="Center" Margin="0,12,0,0"
@@ -311,7 +310,7 @@
                         </Style.Triggers>
                     </Style>
                 </StackPanel.Style>
-                <materialDesign:PackIcon Kind="FileFindOutline" Width="48" Height="48"
+                <fi:FluentIcon Kind="FileFindOutline" Width="48" Height="48"
                                          Foreground="{DynamicResource AuraTextMuted}"
                                          Opacity="0.5"
                                          HorizontalAlignment="Center" />

@@ -15,6 +15,16 @@ public partial class DuplicateFinderViewModel : ObservableObject
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string _statusMessage = "Select a folder and scan for duplicate files.";
     [ObservableProperty] private bool _hasResults;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EmptyStateTitle), nameof(EmptyStateDetail))]
+    private bool _hasScanned;
+
+    /// <summary>The empty list only means "no duplicates" after a scan has actually finished.</summary>
+    public string EmptyStateTitle => HasScanned ? "No duplicates found" : "No scan yet";
+    public string EmptyStateDetail => HasScanned
+        ? "Try another folder, or lower the minimum file size"
+        : "Choose a folder and click Scan to find duplicate files";
     [ObservableProperty] private string _selectedPath = string.Empty;
     [ObservableProperty] private double _progressPercent;
 
@@ -124,6 +134,7 @@ public partial class DuplicateFinderViewModel : ObservableObject
             TotalFilesScanned = result.TotalFilesScanned;
             ScanDuration = $"{result.ScanDuration.TotalSeconds:F1}s";
             HasResults = result.Groups.Count > 0;
+            HasScanned = true;
 
             OnPropertyChanged(nameof(FormattedWasted));
 

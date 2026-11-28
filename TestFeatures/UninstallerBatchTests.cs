@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using AuraClean.Models;
 using AuraClean.Services;
@@ -27,6 +28,8 @@ public static class UninstallerBatchTests
         Section("Sort semantics", TestSortSemantics);
         Section("Search-term builder", TestSearchTerms);
         Section("Startup/value matching", TestValueMatching);
+        Section("Steam uninstall link", TestSteamUninstallUrl);
+        Section("Force uninstall", TestForceUninstall);
 
         Console.WriteLine($"  Batch U: {_pass} passed, {_fail} failed");
         return (_pass, _fail);
@@ -164,6 +167,109 @@ public static class UninstallerBatchTests
             "Unrelated name does not match");
         Check(!UninstallerService.MatchesAnySearchTerm("", terms),
             "Empty name does not match");
+    }
+
+    private static void TestSteamUninstallUrl()
+    {
+        Check(UninstallerService.ExtractSteamUninstallUrl(
+                @"""C:\Program Files (x86)\Steam\steam.exe"" steam://uninstall/2358720") == "steam://uninstall/2358720",
+            "Steam command yields only the uninstall link");
+        Check(UninstallerService.ExtractSteamUninstallUrl(@"""C:\App\uninstall.exe"" /S") == null,
+            "Ordinary uninstaller is not treated as Steam");
+
+        var (file, args) = UninstallerService.ParseUninstallString(
+            "winget uninstall --product-code Acme.Tool", isWindowsInstaller: false);
+        Check(file.EndsWith(@"\Microsoft\WindowsApps\winget.exe") && args == "uninstall --product-code Acme.Tool",
+            "Bare winget command splits into the winget path and its arguments");
+
+        var terms = UninstallerService.BuildIdentitySearchTerms("Black Myth: Wukong", "Game Science");
+        Check(!UninstallerService.MatchesAnySearchTerm(@"C:\Temp\BlackWidowV3Pro_Updater\fw.exe", terms),
+            "One shared word inside a longer word is not a match");
+        Check(UninstallerService.MatchesAnySearchTerm(@"D:\Games\BlackMythWukong\b1.exe", terms),
+            "The whole product name still matches");
+
+        Check(!UninstallerService.IsStillRegistered(new InstalledProgram
+            { RegistryHive = Microsoft.Win32.RegistryHive.CurrentUser, RegistryKeyPath = @"Software\AuraClean-missing-key" }),
+            "A removed uninstall entry reads as unregistered");
+        Check(UninstallerService.IsStillRegistered(new InstalledProgram
+            { RegistryHive = Microsoft.Win32.RegistryHive.CurrentUser, RegistryKeyPath = "Software" }),
+            "An existing uninstall entry reads as still registered");
+
+        Check(!UninstallerService.MatchesAnySearchTerm("Black Desert", terms),
+            "One word of a multi-word name never identifies the product");
+        Check(UninstallerService.BuildIdentitySearchTerms("Mozilla Firefox (x64 en-US)", "Mozilla")
+                .Contains("firefox"),
+            "A single distinctive word survives architecture and publisher noise");
+        Check(RegistryScannerService.PathContainsInstallDir(@"""C:\Apps\Acme\svc.exe"" -run", @"C:\Apps\Acme") &&
+              !RegistryScannerService.PathContainsInstallDir(@"C:\Apps\Acme Tools\svc.exe", @"C:\Apps\Acme"),
+            "Install-folder match stops at the folder boundary");
+
+        var target = new InstalledProgram { DisplayName = "Suite", RegistryKeyPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Suite" };
+        var sibling = new InstalledProgram
+        {
+            DisplayName = "Suite Addon",
+            RegistryKeyPath = @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Addon",
+            RegistryView = Microsoft.Win32.RegistryView.Registry32
+        };
+        var entry = new JunkItem
+        {
+            Type = JunkType.OrphanedRegistryKey,
+            Path = @"HKLM (32-bit)\Software\Microsoft\Windows\CurrentVersion\Uninstall\Addon"
+        };
+        Check(LeftoverOwnershipEvaluator.Assess(entry, target, [target, sibling]).IsBlocked,
+            "Another installed program's uninstall entry is blocked");
+
+        Check(!RegistryScannerService.IsProtectedKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 1") &&
+              !RegistryScannerService.IsProtectedKey(@"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 1"),
+            "Force uninstall is allowed to remove a program's own uninstall entry");
+
+        var deduped = UninstallerService.Deduplicate(
+        [
+            new InstalledProgram { DisplayName = "Tool", DisplayVersion = "1" },
+            new InstalledProgram { DisplayName = "tool", DisplayVersion = "1", UninstallString = "u.exe" },
+            new InstalledProgram { DisplayName = "Tool", DisplayVersion = "2" }
+        ]);
+        Check(deduped.Count == 2 && deduped.Any(p => p.UninstallString == "u.exe"),
+            "Dedup keeps each version and prefers the removable copy");
+
+        Check(new InstalledProgram { InstallDate = "20263506" }.InstalledDisplay == string.Empty &&
+              new InstalledProgram { InstallDate = "20260915" }.InstalledDisplay == "2026-09-15",
+            "Install date shows formatted, and blank when invalid");
+
+        var vm = new UninstallerViewModel();
+        var first = new InstalledProgram { DisplayName = "A", IsSelected = true };
+        var second = new InstalledProgram { DisplayName = "B" };
+        vm.FilteredPrograms = [first, second];
+        vm.SelectedProgram = second;
+        Check(vm.SingleTarget() == first, "The checked program wins over the highlighted row");
+        second.IsSelected = true;
+        Check(vm.SingleTarget() == null, "Two checked programs give no single target");
+    }
+
+    private static void TestForceUninstall()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "AuraCleanForce-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var install = Directory.CreateDirectory(Path.Combine(root, "AcmeWidget")).FullName;
+            File.WriteAllText(Path.Combine(install, "a.txt"), "x");
+            var store = new LeftoverBackupStore(Path.Combine(root, "backup"));
+            var target = new InstalledProgram { DisplayName = "AcmeWidget", InstallLocation = install };
+            var sharer = new InstalledProgram { DisplayName = "Other", InstallLocation = install };
+
+            var shared = ForceDeleteService.ForceUninstallAsync(target, [target, sharer], store).GetAwaiter().GetResult();
+            Check(Directory.Exists(install) && shared.Warnings.Count > 0,
+                "Force uninstall keeps a folder another installed program uses");
+
+            var alone = ForceDeleteService.ForceUninstallAsync(target, [target], store).GetAwaiter().GetResult();
+            Check(alone.Success && alone.FilesDeleted == 1 && !Directory.Exists(install) &&
+                  store.GetEntries().Count == 1,
+                "Force uninstall moves an exclusive folder into the restorable backup");
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
     }
 
     private static void TestValueMatching()

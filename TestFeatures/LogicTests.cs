@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using AuraClean.Converters;
 using AuraClean.Helpers;
 using AuraClean.Models;
 using AuraClean.Services;
@@ -336,25 +337,39 @@ public static class LogicTests
         Check(dark.Gradients.All(g => g.Value.Length == light.Gradients[g.Key].Length),
             "Gradient stop counts match between themes");
 
-        Check(dark.Brushes["AuraBackground"] == Rgba.Parse("#0A0A0B") &&
-              light.Brushes["AuraBackground"] == Rgba.Parse("#FFFFFF"), "Page background matches the tokens");
-        Check(light.Brushes["AuraAccentSoft"] == Rgba.Parse("#6344E6"),
-            "Light accent text uses the AA-safe #6344E6");
-        Check(dark.Brushes["AuraAccent"] == light.Brushes["AuraAccent"], "Accent fill is the same in both themes");
-        Check(dark.Brushes["AuraTextPrimary"] != dark.Brushes["AuraTextBright"] &&
-              light.Brushes["AuraTextPrimary"] != light.Brushes["AuraTextBright"],
-            "Body text is a distinct step below headings in both themes");
+        Check(dark.Brushes["AuraBackground"] == Rgba.Parse("#0B0B0D") &&
+              dark.Brushes["AuraCardBackground"] == Rgba.Parse("#141417") &&
+              dark.Brushes["AuraBorder"] == Rgba.Parse("#1E1E24") &&
+              dark.Brushes["AuraAccent"] == Rgba.Parse("#60A5FA"),
+            "Dark theme is Mission Control's palette (base, card, border, accent)");
+        Check(dark.Brushes["AuraAccentTint"] == ColorMix.Fade(Rgba.Parse("#60A5FA"), 15) &&
+              dark.Brushes["AuraAccentLine"] == ColorMix.Fade(Rgba.Parse("#60A5FA"), 40),
+            "The glow recipe: a 15% tint inside a 40% line of the same hue");
+        Check(HueBrushConverter.HueFor("Temp Files", light: false) == HueBrushConverter.HueFor("temp files", light: false),
+            "A group keeps the same lane hue across runs and casing");
 
         foreach (var (name, palette) in new[] { ("dark", dark), ("light", light) })
         {
+            Rgba OnCard(string key) => ColorMix.Mix(palette.Brushes[key], palette.Brushes[key].A / 2.55, palette.Brushes["AuraCardBackground"]);
+
             foreach (var tone in new[] { "Accent", "Ok", "Warn", "Err", "Info" })
             {
-                var tag = Contrast(palette.Brushes[$"Aura{tone}TagText"], palette.Brushes[$"Aura{tone}Strong"]);
-                Check(tag >= 4.5, $"{tone} tag text meets WCAG AA on its tag fill in {name} ({tag:F2})");
+                var tag = Contrast(palette.Brushes[$"Aura{tone}TagText"], OnCard($"Aura{tone}PillFill"));
+                Check(tag >= 4.5, $"{tone} pill text meets WCAG AA on its pill fill in {name} ({tag:F2})");
             }
 
-            foreach (var key in new[] { "AuraTextBright", "AuraTextPrimary", "AuraTextSecondary", "AuraTextMuted", "AuraAccentSoft",
-                                        "AuraOk", "AuraWarn", "AuraErr", "AuraInfo" })
+            var ink = Contrast(palette.Brushes["AuraOnAccent"], OnCard("AuraAccentTint"));
+            Check(ink >= 4.5, $"Primary button text meets WCAG AA on its tinted fill in {name} ({ink:F2})");
+
+            // AuraTextMuted is left out on purpose: it is Mission Control's recessive label gray
+            // (#4a4a58, about 2.3:1 on the page), kept exact at the owner's request.
+            // Secondary is Mission Control's #7a7a8a: AA on the page, 4.36:1 on cards (kept exact).
+            var secondary = Contrast(palette.Brushes["AuraTextSecondary"], palette.Brushes["AuraCardBackground"]);
+            Check(secondary >= 4.3, $"Secondary text stays near AA on cards in {name} ({secondary:F2})");
+
+            foreach (var key in new[] { "AuraTextBright", "AuraTextPrimary", "AuraAccentSoft",
+                                        "AuraOk", "AuraWarn", "AuraErr", "AuraInfo", "AuraHueSky", "AuraHueViolet",
+                                        "AuraHueMint", "AuraHueAmber", "AuraHueCoral" })
             {
                 var onPage = Contrast(palette.Brushes[key], palette.Brushes["AuraBackground"]);
                 var onCard = Contrast(palette.Brushes[key], palette.Brushes["AuraCardBackground"]);

@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraClean.Views.AppInstallerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:AuraClean.Converters"
              xmlns:helpers="clr-namespace:AuraClean.Helpers"
@@ -18,11 +19,11 @@
         <!-- Title -->
         <StackPanel Grid.Row="0" Margin="0,0,0,20">
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <materialDesign:PackIcon Kind="PackageDown" Width="16" Height="16"
+                <Border Style="{StaticResource AuraPageIcon}" TextElement.Foreground="{DynamicResource AuraHueCoral}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <fi:FluentIcon Kind="PackageDown" Width="16" Height="16"
                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Text="App Bundle Installer" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
+                <TextBlock Text="App Installer" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
             </StackPanel>
             <TextBlock Text="Select and install popular free &amp; open-source applications in one click" Style="{StaticResource AuraPageSubtitle}" />
         </StackPanel>
@@ -40,13 +41,13 @@
 
                 <!-- Search box -->
                 <Border Grid.Column="0" Background="{DynamicResource AuraSurfaceLight}"
-                        CornerRadius="8" Padding="10,0" Margin="0,0,12,0">
+                        CornerRadius="4" Padding="10,0" Margin="0,0,12,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <materialDesign:PackIcon Kind="Magnify" Width="18" Height="18"
+                        <fi:FluentIcon Kind="Magnify" Width="18" Height="18"
                                                  Foreground="{DynamicResource AuraTextMuted}"
                                                  VerticalAlignment="Center" />
                         <TextBox Grid.Column="1"
@@ -98,7 +99,7 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <materialDesign:PackIcon Kind="InformationOutline" Width="16" Height="16"
+                    <fi:FluentIcon Kind="InformationOutline" Width="16" Height="16"
                                              Foreground="{DynamicResource AuraTextMuted}"
                                              VerticalAlignment="Center" Margin="0,0,8,0" />
                     <TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusMessage}" Text="{Binding StatusMessage}" FontSize="12"
@@ -111,7 +112,7 @@
                 <Border Grid.Column="1" Background="{DynamicResource AuraSurfaceElevated}"
                         CornerRadius="{StaticResource AuraRadiusL}" Padding="12,4" Margin="0,0,12,0"
                         VerticalAlignment="Center">
-                    <TextBlock FontSize="12" Foreground="{StaticResource AuraAccentPurple}">
+                    <TextBlock FontSize="12" Foreground="{DynamicResource AuraAccentPurple}">
                         <Run FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding SelectedCount, Mode=OneWay}" FontWeight="SemiBold" />
                         <Run Text=" selected" />
                     </TextBlock>
@@ -123,7 +124,7 @@
                         Visibility="{Binding IsInstalling, Converter={StaticResource BoolToVis}}"
                         Padding="8,4">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Cancel" Width="14" Height="14"
+                        <fi:FluentIcon Kind="Cancel" Width="14" Height="14"
                                                  VerticalAlignment="Center" />
                         <TextBlock Text="Cancel" Margin="4,0,0,0" FontSize="12"
                                    VerticalAlignment="Center" />
@@ -187,11 +188,11 @@
                                     </Grid.ColumnDefinitions>
 
                                     <Border Grid.Column="0" Width="36" Height="36"
-                                            CornerRadius="8" Margin="0,0,10,0"
+                                            CornerRadius="4" Margin="0,0,10,0"
                                             Background="{DynamicResource AuraSurfaceElevated}">
                                         <materialDesign:PackIcon Kind="{Binding IconKind}"
                                                                  Width="20" Height="20"
-                                                                 Foreground="{StaticResource AuraAccentTeal}"
+                                                                 Foreground="{DynamicResource AuraAccentTeal}"
                                                                  HorizontalAlignment="Center"
                                                                  VerticalAlignment="Center" />
                                     </Border>
@@ -213,7 +214,7 @@
 
                                 <!-- Description -->
                                 <TextBlock Grid.Row="1" Text="{Binding Description}"
-                                           FontSize="11.5" TextWrapping="Wrap"
+                                           FontSize="{StaticResource AuraFontSizeLabel}" TextWrapping="Wrap"
                                            Foreground="{DynamicResource AuraTextSecondary}"
                                            MaxHeight="36" TextTrimming="CharacterEllipsis"
                                            Margin="0,0,0,8" />
@@ -222,14 +223,14 @@
                                 <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,4">
                                     <Border Background="{DynamicResource AuraSurfaceElevated}"
                                             CornerRadius="4" Padding="6,2">
-                                        <TextBlock Text="{Binding License}" FontSize="9.5"
+                                        <TextBlock Text="{Binding License}" FontSize="{StaticResource AuraFontSizeXS}"
                                                    Foreground="{DynamicResource AuraTextMuted}" />
                                     </Border>
                                     <Border Background="{DynamicResource AuraSurfaceElevated}"
                                             CornerRadius="4" Padding="6,2" Margin="4,0,0,0"
                                             Visibility="{Binding IsPortable, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock Text="Portable" FontSize="9.5"
-                                                   Foreground="{StaticResource AuraAmber}" />
+                                        <TextBlock Text="Portable" FontSize="{StaticResource AuraFontSizeXS}"
+                                                   Foreground="{DynamicResource AuraAmber}" />
                                     </Border>
                                 </StackPanel>
 
@@ -264,13 +265,13 @@
                                                  Height="3" Margin="0,0,0,4">
                                         <ProgressBar.Style>
                                             <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
-                                                <Setter Property="Foreground" Value="{StaticResource AuraAccentPurple}" />
+                                                <Setter Property="Foreground" Value="{DynamicResource AuraAccentPurple}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static models:InstallStatus.Completed}">
-                                                        <Setter Property="Foreground" Value="{StaticResource AuraSuccess}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource AuraSuccess}" />
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static models:InstallStatus.Failed}">
-                                                        <Setter Property="Foreground" Value="{StaticResource AuraDanger}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource AuraDanger}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -284,10 +285,10 @@
                                                 <Setter Property="Foreground" Value="{DynamicResource AuraTextMuted}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static models:InstallStatus.Completed}">
-                                                        <Setter Property="Foreground" Value="{StaticResource AuraSuccess}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource AuraSuccess}" />
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static models:InstallStatus.Failed}">
-                                                        <Setter Property="Foreground" Value="{StaticResource AuraDanger}" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource AuraDanger}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -300,14 +301,14 @@
                         <!-- Card border highlight when selected -->
                         <DataTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{StaticResource AuraAccentPurple}" />
-                                <Setter TargetName="CardBorder" Property="Background" Value="{StaticResource AuraAccentPurpleSemi}" />
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource AuraAccentPurple}" />
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource AuraAccentPurpleSemi}" />
                             </DataTrigger>
                             <DataTrigger Binding="{Binding Status}" Value="{x:Static models:InstallStatus.Completed}">
-                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{StaticResource AuraSuccess}" />
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource AuraSuccess}" />
                             </DataTrigger>
                             <DataTrigger Binding="{Binding Status}" Value="{x:Static models:InstallStatus.Failed}">
-                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{StaticResource AuraDanger}" />
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource AuraDanger}" />
                             </DataTrigger>
                         </DataTemplate.Triggers>
                     </DataTemplate>
@@ -318,7 +319,7 @@
         <!-- Empty State -->
         <StackPanel Grid.Row="3" HorizontalAlignment="Center" VerticalAlignment="Center"
                     Visibility="{Binding Apps.Count, Converter={StaticResource IntToVisibilityConverter}, ConverterParameter=inverse}">
-            <materialDesign:PackIcon Kind="ApplicationBraces" Width="64" Height="64"
+            <fi:FluentIcon Kind="ApplicationBraces" Width="64" Height="64"
                                      Foreground="{DynamicResource AuraTextMuted}"
                                      HorizontalAlignment="Center" Opacity="0.5" />
             <TextBlock Text="No applications match your search" FontSize="14"
@@ -337,7 +338,7 @@
             <!-- Summary stats during install -->
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center"
                         Visibility="{Binding IsInstalling, Converter={StaticResource BoolToVis}}">
-                <materialDesign:PackIcon Kind="DownloadCircle" Width="18" Height="18"
+                <fi:FluentIcon Kind="DownloadCircle" Width="18" Height="18"
                                          Foreground="{DynamicResource AuraAccentSoft}"
                                          VerticalAlignment="Center" Margin="0,0,6,0" />
                 <TextBlock FontSize="12" Foreground="{DynamicResource AuraTextSecondary}"
@@ -353,10 +354,10 @@
                         Visibility="{Binding IsInstalling, Converter={StaticResource InverseBoolToVis}}">
                 <StackPanel Orientation="Horizontal" Margin="0,0,16,0"
                             Visibility="{Binding InstalledCount, Converter={StaticResource IntToVisibilityConverter}}">
-                    <materialDesign:PackIcon Kind="CheckCircle" Width="16" Height="16"
-                                             Foreground="{StaticResource AuraSuccess}"
+                    <fi:FluentIcon Kind="CheckCircle" Width="16" Height="16"
+                                             Foreground="{DynamicResource AuraSuccess}"
                                              VerticalAlignment="Center" Margin="0,0,4,0" />
-                    <TextBlock FontSize="12" Foreground="{StaticResource AuraSuccess}" VerticalAlignment="Center">
+                    <TextBlock FontSize="12" Foreground="{DynamicResource AuraSuccess}" VerticalAlignment="Center">
                         <Run FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding InstalledCount, Mode=OneWay}" />
                         <Run Text=" installed" />
                     </TextBlock>
@@ -364,10 +365,10 @@
 
                 <StackPanel Orientation="Horizontal"
                             Visibility="{Binding FailedCount, Converter={StaticResource IntToVisibilityConverter}}">
-                    <materialDesign:PackIcon Kind="AlertCircle" Width="16" Height="16"
-                                             Foreground="{StaticResource AuraDanger}"
+                    <fi:FluentIcon Kind="AlertCircle" Width="16" Height="16"
+                                             Foreground="{DynamicResource AuraDanger}"
                                              VerticalAlignment="Center" Margin="0,0,4,0" />
-                    <TextBlock FontSize="12" Foreground="{StaticResource AuraDanger}" VerticalAlignment="Center">
+                    <TextBlock FontSize="12" Foreground="{DynamicResource AuraDanger}" VerticalAlignment="Center">
                         <Run FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding FailedCount, Mode=OneWay}" />
                         <Run Text=" failed" />
                     </TextBlock>
@@ -380,7 +381,7 @@
                     IsEnabled="{Binding IsInstalling, Converter={StaticResource InverseBoolConverter}}"
                     Padding="24,10">
                 <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="DownloadMultiple" Width="18" Height="18"
+                    <fi:FluentIcon Kind="DownloadMultiple" Width="18" Height="18"
                                              VerticalAlignment="Center" />
                     <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontSize="13">
                         <Run Text="Install Selected (" /><Run FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding SelectedCount, Mode=OneWay}" /><Run Text=")" />

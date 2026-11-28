@@ -10,8 +10,8 @@
                 <!-- Material Design base theme -->
                 <!-- Accent matches the design tokens; ThemeService re-applies it per theme -->
                 <materialDesign:CustomColorTheme BaseTheme="Dark"
-                                                 PrimaryColor="#7C5CFF"
-                                                 SecondaryColor="#A78BFF" />
+                                                 PrimaryColor="#60A5FA"
+                                                 SecondaryColor="#A78BFA" />
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign2.Defaults.xaml" />
 
                 <!-- AuraClean Design System -->

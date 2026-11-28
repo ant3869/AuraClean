@@ -1,18 +1,70 @@
 <UserControl x:Class="AuraClean.Views.DashboardView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:AuraClean.Converters"
              xmlns:helpers="clr-namespace:AuraClean.Helpers"
+             xmlns:vm="clr-namespace:AuraClean.ViewModels"
              xmlns:controls="clr-namespace:AuraClean.Views.Controls">
 
     <!-- HealthColorConverter and BoolToVis are defined globally in App.xaml -->
+    <UserControl.Resources>
+        <!-- Small ghost button in a card header ("Manage", "History"…) -->
+        <Style x:Key="DashHeaderButton" TargetType="Button" BasedOn="{StaticResource AuraGhostButton}">
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="FontSize" Value="{StaticResource AuraFontSizeLabel}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+
+        <!-- Card title icon: 16px glyph in the card's section hue -->
+        <Style x:Key="DashCardIcon" TargetType="fi:FluentIcon">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+
+        <!-- List row inside a card: hairline divider above every row but the first -->
+        <Style x:Key="DashListRow" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource AuraRowDivider}" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+            <Setter Property="Padding" Value="0,10" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
+                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="Padding" Value="0,0,0,10" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Recommendation icon colored by its tone -->
+        <Style x:Key="InsightToneIcon" TargetType="fi:FluentIcon">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Foreground" Value="{DynamicResource AuraInfo}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tone}" Value="Err">
+                    <Setter Property="Foreground" Value="{DynamicResource AuraErr}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="Warn">
+                    <Setter Property="Foreground" Value="{DynamicResource AuraWarn}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="Ok">
+                    <Setter Property="Foreground" Value="{DynamicResource AuraOk}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled"
                   Focusable="False">
     <Grid Margin="32,24,32,16">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -27,17 +79,17 @@
                     helpers:AnimationHelper.AnimateOnVisible="True"
                     helpers:AnimationHelper.StaggerIndex="0">
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <materialDesign:PackIcon Kind="ViewDashboard" Width="16" Height="16"
+                <Border Style="{StaticResource AuraPageIcon}" TextElement.Foreground="{DynamicResource AuraHueSky}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <fi:FluentIcon Kind="ViewDashboard" Width="16" Height="16"
                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Text="System Health" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
+                <TextBlock Text="Dashboard" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
             </StackPanel>
             <TextBlock Text="Monitor and optimize your system performance" Style="{StaticResource AuraPageSubtitle}" />
         </StackPanel>
 
         <!-- ═══ HERO: health score, bar, primary action ═══ -->
-        <Border Grid.Row="1" Margin="0,0,0,16"
+        <Border Grid.Row="1" Margin="0,0,0,12"
                 Style="{StaticResource AuraHeroCard}"
                 helpers:AnimationHelper.AnimateOnVisible="True"
                 helpers:AnimationHelper.StaggerIndex="1">
@@ -59,14 +111,14 @@
                            ToolTip="Based on junk, threats, startup load, browser caches, and last cleanup" />
 
                     <!-- Trend vs the previous session: up / down / flat -->
-                    <materialDesign:PackIcon Width="20" Height="20"
+                    <fi:FluentIcon Width="20" Height="20"
                                              Foreground="{Binding ScoreTrendArrow, Converter={StaticResource TrendArrowColorConverter}}"
                                              ToolTip="{Binding ScoreTrendTooltip}"
                                              AutomationProperties.Name="{Binding ScoreTrendTooltip}"
                                              Visibility="{Binding HasScoreTrend, Converter={StaticResource BoolToVis}}"
                                              VerticalAlignment="Center" Margin="8,0,0,0">
-                        <materialDesign:PackIcon.Style>
-                            <Style TargetType="materialDesign:PackIcon">
+                        <fi:FluentIcon.Style>
+                            <Style TargetType="fi:FluentIcon">
                                 <Setter Property="Kind" Value="Minus" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding ScoreTrendArrow}" Value="↑">
@@ -77,8 +129,8 @@
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </materialDesign:PackIcon.Style>
-                    </materialDesign:PackIcon>
+                        </fi:FluentIcon.Style>
+                    </fi:FluentIcon>
                 </StackPanel>
 
                 <!-- Score context: tone label + eyebrow -->
@@ -94,10 +146,10 @@
 
                 <!-- Score bar: 8px track on bg-elev -->
                 <Grid Grid.Column="2" VerticalAlignment="Center" Margin="32,0">
-                    <Border Background="{DynamicResource AuraTrackBg}" CornerRadius="3" Height="8" />
+                    <Border Background="{DynamicResource AuraTrackBg}" CornerRadius="2" Height="14" />
                     <ProgressBar Value="{Binding SystemHealthScore}"
                                  Minimum="0" Maximum="100"
-                                 Height="8"
+                                 Height="14"
                                  Foreground="{Binding SystemHealthScore, Converter={StaticResource HealthColorConverter}}"
                                  Background="Transparent"
                                  BorderThickness="0"
@@ -112,7 +164,7 @@
                         Padding="18,10"
                         VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Magnify" Width="16" Height="16"
+                        <fi:FluentIcon Kind="Magnify" Width="16" Height="16"
                                                  VerticalAlignment="Center" Margin="0,0,8,0" />
                         <TextBlock Text="Analyze" VerticalAlignment="Center" />
                     </StackPanel>
@@ -120,10 +172,102 @@
             </Grid>
         </Border>
 
+        <!-- ═══ QUICK ACTIONS + HEALTH CHECK STATUS ═══ -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,8"
+                    helpers:AnimationHelper.AnimateOnVisible="True"
+                    helpers:AnimationHelper.StaggerIndex="2">
+            <WrapPanel Orientation="Horizontal">
+                <Button Style="{StaticResource AuraPrimaryButton}"
+                        MinHeight="0" FontSize="{StaticResource AuraFontSizeBody}"
+                        Command="{Binding QuickCleanCommand}"
+                        ToolTip="Analyze if needed, then clean the selected low-risk items"
+                        Padding="14,8" Margin="0,0,8,8">
+                    <StackPanel Orientation="Horizontal">
+                        <fi:FluentIcon Kind="Broom" Width="16" Height="16"
+                                                 VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Text="Quick Clean" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource AuraGhostButton}"
+                        Command="{Binding RunHealthCheckCommand}"
+                        ToolTip="Scan junk, threats, startup load and browser caches"
+                        Padding="14,8" Margin="0,0,8,8">
+                    <StackPanel Orientation="Horizontal">
+                        <fi:FluentIcon Kind="ShieldCheck" Width="16" Height="16"
+                                                 VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Text="Health Check" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource AuraGhostButton}"
+                        Command="{Binding BoostMemoryCommand}"
+                        Padding="14,8" Margin="0,0,8,8">
+                    <StackPanel Orientation="Horizontal">
+                        <fi:FluentIcon Kind="Memory" Width="16" Height="16"
+                                                 VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Text="Boost RAM" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource AuraGhostButton}"
+                        Command="{Binding NavigateToCommand}"
+                        CommandParameter="ThreatScanner"
+                        Padding="14,8" Margin="0,0,8,8">
+                    <StackPanel Orientation="Horizontal">
+                        <fi:FluentIcon Kind="ShieldSearch" Width="16" Height="16"
+                                                 VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Text="Threat Scan" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource AuraGhostButton}"
+                        Command="{Binding NavigateToCommand}"
+                        CommandParameter="Uninstaller"
+                        Padding="14,8" Margin="0,0,8,8">
+                    <StackPanel Orientation="Horizontal">
+                        <fi:FluentIcon Kind="DeleteForever" Width="16" Height="16"
+                                                 VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Text="Uninstall Apps" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource AuraGhostButton}"
+                        Command="{Binding UndoLastCleanCommand}"
+                        Margin="0,0,8,8"
+                        Visibility="{Binding Cleaner.CanUndoLastClean, Converter={StaticResource BoolToVis}}"
+                        ToolTip="Open System Restore to revert to the pre-cleanup restore point">
+                    <StackPanel Orientation="Horizontal">
+                        <fi:FluentIcon Kind="UndoVariant" Width="16" Height="16"
+                                                 VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Text="Open System Restore…" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
+
+            <StackPanel Visibility="{Binding IsHealthCheckRunning, Converter={StaticResource BoolToVis}}"
+                        HorizontalAlignment="Left" Margin="0,0,0,8">
+                <ProgressBar IsIndeterminate="True" Width="300"
+                             Height="4" Margin="0,0,0,6" HorizontalAlignment="Left"
+                             Foreground="{DynamicResource AuraAccent}"
+                             AutomationProperties.Name="Health check in progress" />
+                <TextBlock Text="{Binding HealthCheckProgress}"
+                           AutomationProperties.LiveSetting="Polite"
+                           Foreground="{DynamicResource AuraTextMuted}" FontSize="11" />
+            </StackPanel>
+
+            <TextBlock Text="{Binding HealthCheckSummary}"
+                       AutomationProperties.LiveSetting="Polite"
+                       Margin="0,0,0,8"
+                       Foreground="{DynamicResource AuraTextSecondary}" FontSize="12"
+                       FontWeight="Medium" TextWrapping="Wrap"
+                       Visibility="{Binding IsHealthCheckRunning, Converter={StaticResource InverseBoolToVis}}" />
+        </StackPanel>
+
         <!-- ═══ STAT CARDS ═══ -->
-        <Grid Grid.Row="2" Margin="0,0,0,16"
+        <Grid Grid.Row="3" Margin="0,0,0,12"
               helpers:AnimationHelper.AnimateOnVisible="True"
-              helpers:AnimationHelper.StaggerIndex="2">
+              helpers:AnimationHelper.StaggerIndex="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="2*" />
                 <ColumnDefinition Width="12" />
@@ -139,8 +283,9 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,16,0" VerticalAlignment="Center">
-                        <materialDesign:PackIcon Kind="DeleteSweep" Width="16" Height="16"
+                    <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,16,0" VerticalAlignment="Center"
+                            TextElement.Foreground="{DynamicResource AuraHueCoral}">
+                        <fi:FluentIcon Kind="DeleteSweep" Width="16" Height="16"
                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -164,8 +309,8 @@
             <Border Grid.Column="2" Style="{StaticResource AuraCard}">
                 <StackPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <materialDesign:PackIcon Kind="Apps" Width="16" Height="16"
-                                                 Foreground="{DynamicResource AuraTextMuted}"
+                        <fi:FluentIcon Kind="Apps" Width="16" Height="16"
+                                                 Foreground="{DynamicResource AuraHueSky}"
                                                  VerticalAlignment="Center" Margin="0,0,8,0" />
                         <controls:TrackedText Text="Programs"
                                               FontSize="{StaticResource AuraFontSizeEyebrow}"
@@ -174,6 +319,7 @@
                     </StackPanel>
                     <TextBlock Text="{Binding Uninstaller.Programs.Count}"
                                Style="{StaticResource AuraStatValue}"
+                               Foreground="{DynamicResource AuraTextBright}"
                                FontSize="20"
                                Visibility="{Binding Uninstaller.HasScanned, Converter={StaticResource BoolToVis}}" />
                     <TextBlock Text="Not scanned yet"
@@ -187,8 +333,8 @@
             <Border Grid.Column="4" Style="{StaticResource AuraCard}">
                 <StackPanel VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <materialDesign:PackIcon Kind="ClockOutline" Width="16" Height="16"
-                                                 Foreground="{DynamicResource AuraTextMuted}"
+                        <fi:FluentIcon Kind="ClockOutline" Width="16" Height="16"
+                                                 Foreground="{DynamicResource AuraHueViolet}"
                                                  VerticalAlignment="Center" Margin="0,0,8,0" />
                         <controls:TrackedText Text="Last cleaned"
                                               FontSize="{StaticResource AuraFontSizeEyebrow}"
@@ -204,16 +350,359 @@
             </Border>
         </Grid>
 
-        <!-- ═══ SYSTEM INFO STRIP + FRESHNESS TILES ═══ -->
-        <Border Grid.Row="3" Style="{StaticResource AuraCard}" Padding="4,14"
+        <!-- ═══ STORAGE + LIVE RESOURCES ═══ -->
+        <Grid Grid.Row="4" Margin="0,0,0,12"
+              helpers:AnimationHelper.AnimateOnVisible="True"
+              helpers:AnimationHelper.StaggerIndex="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Storage: system drive breakdown + other fixed drives -->
+            <Border Grid.Column="0" Style="{StaticResource AuraCard}" Padding="20">
+                <StackPanel>
+                    <Grid Margin="0,0,0,14">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,96,0">
+                            <fi:FluentIcon Kind="Harddisk" Style="{StaticResource DashCardIcon}"
+                                           Foreground="{DynamicResource AuraHueSky}" />
+                            <TextBlock Text="Storage" Style="{StaticResource AuraSectionTitle}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding SystemDriveTitle}" Style="{StaticResource AuraMutedText}"
+                                       VerticalAlignment="Center" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Button Style="{StaticResource DashHeaderButton}" Content="Storage Map"
+                                Command="{Binding NavigateToCommand}" CommandParameter="StorageMap"
+                                AutomationProperties.Name="Open Storage Map" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,10">
+                        <TextBlock VerticalAlignment="Bottom">
+                            <Run Text="{Binding SystemDriveUsedDisplay, Mode=OneWay}"
+                                 FontFamily="{StaticResource AuraFontFamilyMono}"
+                                 FontSize="{StaticResource AuraFontSizeKpi}" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource AuraTextBright}" />
+                            <Run Text=" " />
+                            <Run Text="{Binding SystemDriveCapacityDisplay, Mode=OneWay}"
+                                 FontSize="{StaticResource AuraFontSizeLabel}"
+                                 Foreground="{DynamicResource AuraTextSecondary}" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding SystemDriveUsedPercentDisplay}"
+                                   Foreground="{Binding SystemDriveUsedBrush}"
+                                   FontSize="{StaticResource AuraFontSizeLabel}" FontWeight="SemiBold"
+                                   HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                    </Grid>
+
+                    <controls:SegmentBar Height="10"
+                                         Segments="{Binding StorageSegments}"
+                                         Total="{Binding SystemDriveTotalBytes}"
+                                         Track="{DynamicResource AuraTrackBg}"
+                                         AutomationProperties.Name="System drive usage by category" />
+
+                    <ItemsControl ItemsSource="{Binding StorageSegments}" Margin="0,14,0,0" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:StorageSegment}">
+                                <!-- Name over size, so the legend fits at the narrowest window width -->
+                                <Grid Margin="0,0,16,10" ToolTip="{Binding Hint}" Background="Transparent">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <!-- Hairline keeps the "Free" swatch (track color) visible on the card -->
+                                    <Border Width="8" Height="8" CornerRadius="2" Margin="0,4,8,0"
+                                            Background="{Binding Brush}" VerticalAlignment="Top"
+                                            BorderBrush="{DynamicResource AuraBorder}" BorderThickness="1" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontSize="{StaticResource AuraFontSizeLabel}"
+                                                   Foreground="{DynamicResource AuraTextPrimary}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock FontSize="{StaticResource AuraFontSizeLabel}" Margin="0,2,0,0">
+                                            <Run Text="{Binding SizeText, Mode=OneWay}"
+                                                 FontFamily="{StaticResource AuraFontFamilyMono}"
+                                                 Foreground="{DynamicResource AuraTextBright}" />
+                                            <Run Text="{Binding PercentText, Mode=OneWay}"
+                                                 Foreground="{DynamicResource AuraTextMuted}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Other fixed drives -->
+                    <StackPanel Visibility="{Binding OtherDrives.Count, Converter={StaticResource IntToVisibilityConverter}}">
+                        <Border Height="1" Background="{DynamicResource AuraRowDivider}" Margin="0,4,0,12" />
+                        <ItemsControl ItemsSource="{Binding OtherDrives}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:DriveSummary}">
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <fi:FluentIcon Kind="Harddisk" Width="14" Height="14" Margin="0,1,10,0"
+                                                       VerticalAlignment="Top"
+                                                       Foreground="{DynamicResource AuraTextSecondary}" />
+                                        <StackPanel Grid.Column="1">
+                                            <Grid>
+                                                <TextBlock FontSize="{StaticResource AuraFontSizeLabel}"
+                                                           Foreground="{DynamicResource AuraTextPrimary}"
+                                                           TextTrimming="CharacterEllipsis" Margin="0,0,120,0">
+                                                    <Run Text="{Binding Label, Mode=OneWay}" />
+                                                    <Run Text="{Binding Name, Mode=OneWay, StringFormat=({0})}"
+                                                         Foreground="{DynamicResource AuraTextMuted}" />
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Detail}" HorizontalAlignment="Right"
+                                                           FontSize="{StaticResource AuraFontSizeLabel}"
+                                                           Foreground="{DynamicResource AuraTextSecondary}" />
+                                            </Grid>
+                                            <controls:SegmentBar Height="6" Margin="0,6,0,0"
+                                                                 Segments="{Binding Bar}" Total="100"
+                                                                 Track="{DynamicResource AuraTrackBg}"
+                                                                 AutomationProperties.Name="{Binding Name, StringFormat=Drive {0} used space}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Live system resources -->
+            <Border Grid.Column="2" Style="{StaticResource AuraCard}" Padding="20">
+                <StackPanel>
+                    <Grid Margin="0,0,0,14">
+                        <StackPanel Orientation="Horizontal">
+                            <fi:FluentIcon Kind="ChartBar" Style="{StaticResource DashCardIcon}"
+                                           Foreground="{DynamicResource AuraHueViolet}" />
+                            <TextBlock Text="System resources" Style="{StaticResource AuraSectionTitle}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Border Style="{StaticResource AuraPillOk}" HorizontalAlignment="Right"
+                                ToolTip="Updated every second while the dashboard is open">
+                            <TextBlock Text="Live" />
+                        </Border>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding ResourceMetrics}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:ResourceMetric}">
+                                <Border Style="{StaticResource DashListRow}"
+                                        AutomationProperties.Name="{Binding AccessibleText}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="96" />
+                                        </Grid.ColumnDefinitions>
+                                        <fi:FluentIcon Kind="{Binding Icon}" Width="18" Height="18" Margin="0,0,12,0"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource AuraTextSecondary}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="{StaticResource AuraFontSizeBody}"
+                                                       FontWeight="Medium" Foreground="{DynamicResource AuraTextPrimary}" />
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource AuraMutedText}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding Value}"
+                                                   Style="{StaticResource AuraMono}"
+                                                   FontSize="{StaticResource AuraFontSizeLG}" FontWeight="SemiBold"
+                                                   Foreground="{Binding Brush}"
+                                                   MinWidth="48" TextAlignment="Right"
+                                                   VerticalAlignment="Center" Margin="12,0" />
+                                        <controls:Sparkline Grid.Column="3" Height="32"
+                                                            Values="{Binding History}"
+                                                            Stroke="{Binding Brush}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ═══ RECOMMENDATIONS | STARTUP + RECENT ACTIVITY ═══ -->
+        <Grid Grid.Row="5" Margin="0,0,0,12"
+              helpers:AnimationHelper.AnimateOnVisible="True"
+              helpers:AnimationHelper.StaggerIndex="5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Recommendations -->
+            <Border Grid.Column="0" Style="{StaticResource AuraCard}" Padding="20" VerticalAlignment="Top">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                        <fi:FluentIcon Kind="AlertCircle" Style="{StaticResource DashCardIcon}"
+                                       Foreground="{DynamicResource AuraHueAmber}" />
+                        <TextBlock Text="Recommendations" Style="{StaticResource AuraSectionTitle}" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding Insights}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:DashboardInsight}">
+                                <Border Style="{StaticResource DashListRow}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <fi:FluentIcon Kind="{Binding Icon}" Style="{StaticResource InsightToneIcon}"
+                                                       VerticalAlignment="Top" Margin="0,1,12,0" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" FontSize="{StaticResource AuraFontSizeBody}"
+                                                       FontWeight="Medium" Foreground="{DynamicResource AuraTextBright}"
+                                                       TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource AuraLabel}"
+                                                       TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Style="{StaticResource DashHeaderButton}" Margin="12,0,0,0"
+                                                Content="{Binding ActionLabel}"
+                                                Command="{Binding DataContext.NavigateToCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding ViewName}"
+                                                AutomationProperties.HelpText="{Binding Title}"
+                                                Visibility="{Binding HasAction, Converter={StaticResource BoolToVis}}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Grid.Column="2">
+                <!-- Startup apps -->
+                <Border Style="{StaticResource AuraCard}" Padding="20" Margin="0,0,0,12">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                            <StackPanel Orientation="Horizontal">
+                                <fi:FluentIcon Kind="Power" Style="{StaticResource DashCardIcon}"
+                                               Foreground="{DynamicResource AuraHueMint}" />
+                                <TextBlock Text="Startup apps" Style="{StaticResource AuraSectionTitle}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button Style="{StaticResource DashHeaderButton}" Content="Manage"
+                                    Command="{Binding NavigateToCommand}" CommandParameter="Startup"
+                                    AutomationProperties.Name="Manage startup apps" />
+                        </Grid>
+
+                        <TextBlock Style="{StaticResource AuraLabel}" Margin="0,0,0,12"
+                                   Visibility="{Binding StartupManager.HasScanned, Converter={StaticResource BoolToVis}}">
+                            <Run Text="{Binding StartupManager.EnabledCount, Mode=OneWay}"
+                                 FontFamily="{StaticResource AuraFontFamilyMono}" Foreground="{DynamicResource AuraTextBright}" />
+                            <Run Text="enabled ·" />
+                            <Run Text="{Binding StartupManager.HighImpactCount, Mode=OneWay}"
+                                 FontFamily="{StaticResource AuraFontFamilyMono}" Foreground="{DynamicResource AuraTextBright}" />
+                            <Run Text="high impact ·" />
+                            <Run Text="{Binding StartupManager.DisabledCount, Mode=OneWay}"
+                                 FontFamily="{StaticResource AuraFontFamilyMono}" Foreground="{DynamicResource AuraTextBright}" />
+                            <Run Text="disabled" />
+                        </TextBlock>
+                        <TextBlock Text="Loading startup apps…" Style="{StaticResource AuraMutedText}" Margin="0,0,0,4"
+                                   Visibility="{Binding StartupManager.HasScanned, Converter={StaticResource InverseBoolToVis}}" />
+
+                        <ItemsControl ItemsSource="{Binding TopStartupEntries}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource DashListRow}" Padding="0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}" FontSize="{StaticResource AuraFontSizeLabel}"
+                                                       Foreground="{DynamicResource AuraTextPrimary}"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                                       ToolTip="{Binding Command}" />
+                                            <Border Grid.Column="1" Margin="8,0,0,0">
+                                                <Border.Style>
+                                                    <Style TargetType="Border" BasedOn="{StaticResource AuraPillNeutral}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ImpactLabel}" Value="High">
+                                                                <Setter Property="Background" Value="{DynamicResource AuraWarnPillFill}" />
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource AuraWarnPillLine}" />
+                                                                <Setter Property="TextElement.Foreground" Value="{DynamicResource AuraWarnTagText}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding ImpactLabel, StringFormat={}{0} impact}" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Recent activity -->
+                <Border Style="{StaticResource AuraCard}" Padding="20">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                            <StackPanel Orientation="Horizontal">
+                                <fi:FluentIcon Kind="ClipboardTextClock" Style="{StaticResource DashCardIcon}"
+                                               Foreground="{DynamicResource AuraAccentSoft}" />
+                                <TextBlock Text="Recent activity" Style="{StaticResource AuraSectionTitle}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button Style="{StaticResource DashHeaderButton}" Content="History"
+                                    Command="{Binding NavigateToCommand}" CommandParameter="History"
+                                    AutomationProperties.Name="Open cleanup history" />
+                        </Grid>
+                        <TextBlock Text="{Binding ActivitySummary}" Style="{StaticResource AuraLabel}"
+                                   TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                        <ItemsControl ItemsSource="{Binding RecentActivity}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ActivityItem}">
+                                    <Border Style="{StaticResource DashListRow}" Padding="0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <fi:FluentIcon Kind="{Binding Icon}" Width="16" Height="16" Margin="0,0,10,0"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource AuraTextSecondary}" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontSize="{StaticResource AuraFontSizeLabel}"
+                                                           Foreground="{DynamicResource AuraTextPrimary}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource AuraMutedText}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding When}" Style="{StaticResource AuraMutedText}"
+                                                       VerticalAlignment="Center" Margin="8,0,0,0" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- ═══ SYSTEM INFO STRIP ═══ -->
+        <Border Grid.Row="6" Style="{StaticResource AuraCard}" Padding="4,14"
                 helpers:AnimationHelper.AnimateOnVisible="True"
-                helpers:AnimationHelper.StaggerIndex="3">
+                helpers:AnimationHelper.StaggerIndex="6">
             <UniformGrid Rows="1">
                 <!-- OS -->
                 <StackPanel Margin="16,0">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                        <materialDesign:PackIcon Kind="MicrosoftWindows" Width="14" Height="14"
-                                                 Foreground="{DynamicResource AuraInfo}"
+                        <fi:FluentIcon Kind="MicrosoftWindows" Width="14" Height="14"
+                                                 Foreground="{DynamicResource AuraHueSky}"
                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
                         <controls:TrackedText Text="OS" FontSize="{StaticResource AuraFontSizeEyebrow}"
                                               Foreground="{DynamicResource AuraTextMuted}" VerticalAlignment="Center" />
@@ -227,8 +716,8 @@
                 <!-- CPU -->
                 <StackPanel Margin="16,0">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                        <materialDesign:PackIcon Kind="Chip" Width="14" Height="14"
-                                                 Foreground="{DynamicResource AuraInfo}"
+                        <fi:FluentIcon Kind="Chip" Width="14" Height="14"
+                                                 Foreground="{DynamicResource AuraHueViolet}"
                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
                         <controls:TrackedText Text="CPU" FontSize="{StaticResource AuraFontSizeEyebrow}"
                                               Foreground="{DynamicResource AuraTextMuted}" VerticalAlignment="Center" />
@@ -242,8 +731,8 @@
                 <!-- RAM -->
                 <StackPanel Margin="16,0">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                        <materialDesign:PackIcon Kind="Memory" Width="14" Height="14"
-                                                 Foreground="{DynamicResource AuraInfo}"
+                        <fi:FluentIcon Kind="Memory" Width="14" Height="14"
+                                                 Foreground="{DynamicResource AuraHueMint}"
                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
                         <controls:TrackedText Text="RAM" FontSize="{StaticResource AuraFontSizeEyebrow}"
                                               Foreground="{DynamicResource AuraTextMuted}" VerticalAlignment="Center" />
@@ -258,8 +747,8 @@
                 <!-- Uptime -->
                 <StackPanel Margin="16,0">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                        <materialDesign:PackIcon Kind="TimerOutline" Width="14" Height="14"
-                                                 Foreground="{DynamicResource AuraInfo}"
+                        <fi:FluentIcon Kind="TimerOutline" Width="14" Height="14"
+                                                 Foreground="{DynamicResource AuraHueAmber}"
                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
                         <controls:TrackedText Text="Uptime" FontSize="{StaticResource AuraFontSizeEyebrow}"
                                               Foreground="{DynamicResource AuraTextMuted}" VerticalAlignment="Center" />
@@ -271,31 +760,11 @@
                                TextTrimming="CharacterEllipsis" />
                 </StackPanel>
 
-                <!-- Disk free (D1 freshness tile: DriveInfo on the system drive, no new service) -->
-                <StackPanel Margin="16,0">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                        <materialDesign:PackIcon Kind="Harddisk" Width="14" Height="14"
-                                                 Foreground="{DynamicResource AuraInfo}"
-                                                 VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <controls:TrackedText Text="Disk free" FontSize="{StaticResource AuraFontSizeEyebrow}"
-                                              Foreground="{DynamicResource AuraTextMuted}" VerticalAlignment="Center" />
-                    </StackPanel>
-                    <TextBlock Text="{Binding DiskFreeDisplay}"
-                               Style="{StaticResource AuraMono}"
-                               Foreground="{DynamicResource AuraTextBright}"
-                               FontSize="{StaticResource AuraFontSizeBody}" FontWeight="SemiBold"
-                               TextTrimming="CharacterEllipsis" ToolTip="{Binding DiskFreeDetail}" />
-                    <TextBlock Text="{Binding DiskFreeDetail}"
-                               Foreground="{DynamicResource AuraTextMuted}"
-                               FontSize="{StaticResource AuraFontSizeLabel}"
-                               TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-
                 <!-- Hardware grade (D1: shown only after a System Info visit — never blocks dashboard) -->
                 <StackPanel Margin="16,0">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                        <materialDesign:PackIcon Kind="Chip" Width="14" Height="14"
-                                                 Foreground="{DynamicResource AuraInfo}"
+                        <fi:FluentIcon Kind="Chip" Width="14" Height="14"
+                                                 Foreground="{DynamicResource AuraHueViolet}"
                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
                         <controls:TrackedText Text="Hardware" FontSize="{StaticResource AuraFontSizeEyebrow}"
                                               Foreground="{DynamicResource AuraTextMuted}" VerticalAlignment="Center" />
@@ -313,89 +782,8 @@
             </UniformGrid>
         </Border>
 
-        <!-- ═══ SECONDARY ACTIONS ═══ -->
-        <WrapPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0"
-                   helpers:AnimationHelper.AnimateOnVisible="True"
-                   helpers:AnimationHelper.StaggerIndex="4">
-            <Button Style="{StaticResource AuraAccentToneButton}"
-                    Command="{Binding QuickCleanCommand}"
-                    ToolTip="Analyze if needed, then clean the selected low-risk items"
-                    Padding="14,8" Margin="0,0,8,8">
-                <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="Broom" Width="16" Height="16"
-                                             VerticalAlignment="Center" Margin="0,0,6,0" />
-                    <TextBlock Text="Quick Clean" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-
-            <Button Style="{StaticResource AuraOkButton}"
-                    Command="{Binding RunHealthCheckCommand}"
-                    ToolTip="Scan junk, threats, startup load and browser caches"
-                    Padding="14,8" Margin="0,0,8,8">
-                <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="ShieldCheck" Width="16" Height="16"
-                                             VerticalAlignment="Center" Margin="0,0,6,0" />
-                    <TextBlock Text="Health Check" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-
-            <Button Style="{StaticResource AuraWarnButton}"
-                    Command="{Binding BoostMemoryCommand}"
-                    Padding="14,8" Margin="0,0,8,8">
-                <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="RocketLaunch" Width="16" Height="16"
-                                             VerticalAlignment="Center" Margin="0,0,6,0" />
-                    <TextBlock Text="Boost RAM" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-
-            <Button Style="{StaticResource AuraInfoButton}"
-                    Command="{Binding NavigateToCommand}"
-                    CommandParameter="StorageMap"
-                    Padding="14,8" Margin="0,0,8,8">
-                <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="ChartDonut" Width="16" Height="16"
-                                             VerticalAlignment="Center" Margin="0,0,6,0" />
-                    <TextBlock Text="Storage Map" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-
-            <Button Style="{StaticResource AuraGhostButton}"
-                    Command="{Binding UndoLastCleanCommand}"
-                    Margin="0,0,8,8"
-                    Visibility="{Binding Cleaner.CanUndoLastClean, Converter={StaticResource BoolToVis}}"
-                    ToolTip="Open System Restore to revert to the pre-cleanup restore point">
-                <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="UndoVariant" Width="16" Height="16"
-                                             VerticalAlignment="Center" Margin="0,0,6,0" />
-                    <TextBlock Text="Open System Restore…" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-        </WrapPanel>
-
-        <!-- ═══ HEALTH CHECK STATUS ═══ -->
-        <StackPanel Grid.Row="5" HorizontalAlignment="Center" Margin="0,8,0,0">
-            <StackPanel Visibility="{Binding IsHealthCheckRunning, Converter={StaticResource BoolToVis}}">
-                <ProgressBar IsIndeterminate="True" Width="300"
-                             Height="4" Margin="0,0,0,6"
-                             Foreground="{DynamicResource AuraAccent}"
-                             AutomationProperties.Name="Health check in progress" />
-                <TextBlock Text="{Binding HealthCheckProgress}"
-                           AutomationProperties.LiveSetting="Polite"
-                           Foreground="{DynamicResource AuraTextMuted}" FontSize="11"
-                           HorizontalAlignment="Center" />
-            </StackPanel>
-
-            <TextBlock Text="{Binding HealthCheckSummary}"
-                       AutomationProperties.LiveSetting="Polite"
-                       HorizontalAlignment="Center" TextAlignment="Center" Margin="0,8,0,0"
-                       Foreground="{DynamicResource AuraTextSecondary}" FontSize="12"
-                       FontWeight="Medium" TextWrapping="Wrap" MaxWidth="560"
-                       Visibility="{Binding IsHealthCheckRunning, Converter={StaticResource InverseBoolToVis}}" />
-        </StackPanel>
-
         <!-- ═══ CONTEXT MENU TOGGLE ═══ -->
-        <WrapPanel Grid.Row="6" HorizontalAlignment="Center" Margin="0,16,0,0" Orientation="Horizontal"
+        <WrapPanel Grid.Row="7" HorizontalAlignment="Center" Margin="0,16,0,0" Orientation="Horizontal"
                    Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
             <TextBlock Text="Explorer &quot;Deep Uninstall&quot; menu:"
                        Foreground="{DynamicResource AuraTextMuted}" FontSize="11"

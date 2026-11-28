@@ -5,9 +5,10 @@
 
     <!-- ═══════════════════════════════════════════════════════════ -->
     <!--                                                             -->
-    <!--   AURACLEAN DESIGN TOKENS — OpenEval visual system          -->
-    <!--   Charcoal dark / white light, violet accent, semantic      -->
-    <!--   green / amber / red, color-mix surfaces.                  -->
+    <!--   AURACLEAN DESIGN TOKENS — Mission Control visual system   -->
+    <!--   Near-black layers, hairline borders, color only for      -->
+    <!--   meaning, shown as a glow: hue text on a 15% tint of       -->
+    <!--   itself inside a 40% border. Outfit + JetBrains Mono.      -->
     <!--                                                             -->
     <!--   Colors below are the DARK theme as authored in XAML.      -->
     <!--   Helpers/ThemePalette.cs is the source of truth for both   -->
@@ -36,27 +37,27 @@
     <!--  Color keys are only for effects/gradients.     -->
     <!-- ─────────────────────────────────────────────── -->
 
-    <Color x:Key="AuraBgColor">#0A0A0B</Color>
-    <Color x:Key="AuraSurfaceColor">#111113</Color>
-    <Color x:Key="AuraSurfaceLightColor">#16161A</Color>
-    <Color x:Key="AuraSurfaceElevatedColor">#1D1D22</Color>
-    <Color x:Key="AuraVioletColor">#7C5CFF</Color>
-    <Color x:Key="AuraVioletDarkColor">#7C5CFF</Color>
-    <Color x:Key="AuraVioletLightColor">#A78BFF</Color>
-    <Color x:Key="AuraAccentColor">#7C5CFF</Color>
-    <Color x:Key="AuraAccentSoftColor">#A78BFF</Color>
-    <Color x:Key="AuraCyanColor">#64C8C0</Color>
-    <Color x:Key="AuraBlueColor">#64C8C0</Color>
-    <Color x:Key="AuraMintColor">#3FB950</Color>
-    <Color x:Key="AuraAmberColor">#D29922</Color>
-    <Color x:Key="AuraCoralColor">#F85149</Color>
-    <Color x:Key="AuraCriticalColor">#F85149</Color>
-    <Color x:Key="AuraTextBrightColor">#E8E8EA</Color>
-    <Color x:Key="AuraTextColor">#D4D4D7</Color>
-    <Color x:Key="AuraTextDimColor">#8B8B94</Color>
-    <Color x:Key="AuraTextMutedColor">#82828C</Color>
-    <Color x:Key="AuraBorderColor">#26262B</Color>
-    <Color x:Key="AuraBorderSubtleColor">#1D1D22</Color>
+    <Color x:Key="AuraBgColor">#0B0B0D</Color>
+    <Color x:Key="AuraSurfaceColor">#141417</Color>
+    <Color x:Key="AuraSurfaceLightColor">#1A1A1E</Color>
+    <Color x:Key="AuraSurfaceElevatedColor">#1A1A1E</Color>
+    <Color x:Key="AuraVioletColor">#A78BFA</Color>
+    <Color x:Key="AuraVioletDarkColor">#A78BFA</Color>
+    <Color x:Key="AuraVioletLightColor">#A78BFA</Color>
+    <Color x:Key="AuraAccentColor">#60A5FA</Color>
+    <Color x:Key="AuraAccentSoftColor">#60A5FA</Color>
+    <Color x:Key="AuraCyanColor">#2DD4BF</Color>
+    <Color x:Key="AuraBlueColor">#60A5FA</Color>
+    <Color x:Key="AuraMintColor">#4ADE80</Color>
+    <Color x:Key="AuraAmberColor">#FBBF24</Color>
+    <Color x:Key="AuraCoralColor">#F87171</Color>
+    <Color x:Key="AuraCriticalColor">#F87171</Color>
+    <Color x:Key="AuraTextBrightColor">#E4E4E8</Color>
+    <Color x:Key="AuraTextColor">#E4E4E8</Color>
+    <Color x:Key="AuraTextDimColor">#7A7A8A</Color>
+    <Color x:Key="AuraTextMutedColor">#4A4A58</Color>
+    <Color x:Key="AuraBorderColor">#1E1E24</Color>
+    <Color x:Key="AuraBorderSubtleColor">#17171C</Color>
     <Color x:Key="AuraShadowColor">#2E000000</Color>
 
 
@@ -66,176 +67,200 @@
     <!-- ─────────────────────────────────────────────── -->
 
     <!-- Surfaces -->
-    <SolidColorBrush x:Key="AuraBackground" Color="#0A0A0B" />
-    <SolidColorBrush x:Key="AuraBgSubtle" Color="#111113" />
-    <SolidColorBrush x:Key="AuraBgElev" Color="#16161A" />
-    <SolidColorBrush x:Key="AuraSurface" Color="#111113" />
-    <SolidColorBrush x:Key="AuraSurfaceLight" Color="#16161A" />
-    <SolidColorBrush x:Key="AuraSurfaceElevated" Color="#1D1D22" />
-    <SolidColorBrush x:Key="AuraCardBackground" Color="#111113" />
-    <SolidColorBrush x:Key="AuraCardBorder" Color="#313137" />
-    <SolidColorBrush x:Key="AuraCardHoverBorder" Color="#4A3D84" />
-    <SolidColorBrush x:Key="AuraShellBackground" Color="#101012" />
-    <SolidColorBrush x:Key="AuraInputBackground" Color="#0A0A0B" />
-    <SolidColorBrush x:Key="AuraTableHeader" Color="#111113" />
-    <SolidColorBrush x:Key="AuraStatBackground" Color="#8A0A0A0B" />
-    <SolidColorBrush x:Key="AuraStatBorder" Color="#B826262B" />
-    <SolidColorBrush x:Key="AuraPageIconBackground" Color="#1C182B" />
-    <SolidColorBrush x:Key="AuraPageIconBorder" Color="#342C57" />
+    <SolidColorBrush x:Key="AuraBackground" Color="#0B0B0D" />
+    <SolidColorBrush x:Key="AuraBgSubtle" Color="#0F0F12" />
+    <SolidColorBrush x:Key="AuraBgElev" Color="#1A1A1E" />
+    <SolidColorBrush x:Key="AuraSurface" Color="#141417" />
+    <SolidColorBrush x:Key="AuraSurfaceLight" Color="#1A1A1E" />
+    <SolidColorBrush x:Key="AuraSurfaceElevated" Color="#1A1A1E" />
+    <SolidColorBrush x:Key="AuraCardBackground" Color="#141417" />
+    <SolidColorBrush x:Key="AuraCardBorder" Color="#1E1E24" />
+    <SolidColorBrush x:Key="AuraCardHoverBorder" Color="#2A2A32" />
+    <SolidColorBrush x:Key="AuraShellBackground" Color="#0F0F12" />
+    <SolidColorBrush x:Key="AuraInputBackground" Color="#0B0B0D" />
+    <SolidColorBrush x:Key="AuraTableHeader" Color="#141417" />
+    <SolidColorBrush x:Key="AuraStatBackground" Color="#141417" />
+    <SolidColorBrush x:Key="AuraStatBorder" Color="#1E1E24" />
+    <SolidColorBrush x:Key="AuraPageIconBackground" Color="#00000000" />
+    <SolidColorBrush x:Key="AuraOnAccent" Color="#60A5FA" />
+    <SolidColorBrush x:Key="AuraCheckBorder" Color="#4A4A58" />
+    <SolidColorBrush x:Key="AuraPageIconBorder" Color="#00000000" />
 
     <!-- Interaction states (hover, active, focus, selection, rows) -->
-    <SolidColorBrush x:Key="AuraHoverBackground" Color="#151519" />
-    <SolidColorBrush x:Key="AuraHoverBorder" Color="#38383E" />
-    <SolidColorBrush x:Key="AuraActiveBackground" Color="#201C34" />
-    <SolidColorBrush x:Key="AuraActiveBorder" Color="#3B335E" />
-    <SolidColorBrush x:Key="AuraFocusRing" Color="#1F7C5CFF" />
-    <SolidColorBrush x:Key="AuraSelection" Color="#2A214F" />
-    <SolidColorBrush x:Key="AuraRowHover" Color="#141418" />
-    <SolidColorBrush x:Key="AuraRowDivider" Color="#AD26262B" />
-    <SolidColorBrush x:Key="AuraLinkBorder" Color="#483C80" />
-    <SolidColorBrush x:Key="AuraSelectedBackground" Color="#110F1A" />
+    <SolidColorBrush x:Key="AuraHoverBackground" Color="#141417" />
+    <SolidColorBrush x:Key="AuraHoverBorder" Color="#2A2A32" />
+    <SolidColorBrush x:Key="AuraActiveBackground" Color="#1A1A1E" />
+    <SolidColorBrush x:Key="AuraActiveBorder" Color="#1E1E24" />
+    <SolidColorBrush x:Key="AuraFocusRing" Color="#8060A5FA" />
+    <SolidColorBrush x:Key="AuraSelection" Color="#4C60A5FA" />
+    <SolidColorBrush x:Key="AuraRowHover" Color="#1A1A1E" />
+    <SolidColorBrush x:Key="AuraRowDivider" Color="#1E1E24" />
+    <SolidColorBrush x:Key="AuraLinkBorder" Color="#6660A5FA" />
+    <SolidColorBrush x:Key="AuraSelectedBackground" Color="#1460A5FA" />
 
     <!-- Secondary buttons: filled surface + visible border so they read as clickable -->
-    <SolidColorBrush x:Key="AuraButtonBackground" Color="#16161A" />
-    <SolidColorBrush x:Key="AuraButtonHoverBackground" Color="#2B2B2F" />
-    <SolidColorBrush x:Key="AuraButtonBorder" Color="#38383E" />
-    <SolidColorBrush x:Key="AuraButtonHoverBorder" Color="#5D5D65" />
+    <SolidColorBrush x:Key="AuraButtonBackground" Color="#141417" />
+    <SolidColorBrush x:Key="AuraButtonHoverBackground" Color="#1A1A1E" />
+    <SolidColorBrush x:Key="AuraButtonBorder" Color="#1E1E24" />
+    <SolidColorBrush x:Key="AuraButtonHoverBorder" Color="#2A2A32" />
 
-    <!-- Group headers (expanders): accent-tinted band above the rows they own -->
-    <SolidColorBrush x:Key="AuraGroupHeaderBackground" Color="#1E1C2C" />
-    <SolidColorBrush x:Key="AuraGroupHeaderHover" Color="#24203A" />
+    <!-- Group headers (expanders): neutral band above the rows they own -->
+    <SolidColorBrush x:Key="AuraGroupHeaderBackground" Color="#141417" />
+    <SolidColorBrush x:Key="AuraGroupHeaderHover" Color="#1A1A1E" />
 
     <!-- Tone buttons: stronger tone fill on hover (tone 18% over bg-subtle) -->
-    <SolidColorBrush x:Key="AuraAccentStrong" Color="#241E3D" />
-    <SolidColorBrush x:Key="AuraOkStrong" Color="#192F1E" />
-    <SolidColorBrush x:Key="AuraWarnStrong" Color="#342916" />
-    <SolidColorBrush x:Key="AuraErrStrong" Color="#3B1D1D" />
-    <SolidColorBrush x:Key="AuraInfoStrong" Color="#203232" />
+    <SolidColorBrush x:Key="AuraAccentStrong" Color="#4060A5FA" />
+    <SolidColorBrush x:Key="AuraOkStrong" Color="#404ADE80" />
+    <SolidColorBrush x:Key="AuraWarnStrong" Color="#40FBBF24" />
+    <SolidColorBrush x:Key="AuraErrStrong" Color="#40F87171" />
+    <SolidColorBrush x:Key="AuraInfoStrong" Color="#4060A5FA" />
 
     <!-- Tag text: tone pulled toward fg so it stays AA on the tag's 18% tone fill -->
-    <SolidColorBrush x:Key="AuraAccentTagText" Color="#B59FFA" />
-    <SolidColorBrush x:Key="AuraOkTagText" Color="#64C372" />
-    <SolidColorBrush x:Key="AuraWarnTagText" Color="#D7AA4E" />
-    <SolidColorBrush x:Key="AuraErrTagText" Color="#F4726C" />
-    <SolidColorBrush x:Key="AuraInfoTagText" Color="#81CFC9" />
+    <SolidColorBrush x:Key="AuraAccentTagText" Color="#93C5FD" />
+    <SolidColorBrush x:Key="AuraOkTagText" Color="#4ADE80" />
+    <SolidColorBrush x:Key="AuraWarnTagText" Color="#FCD34D" />
+    <SolidColorBrush x:Key="AuraErrTagText" Color="#F87171" />
+    <SolidColorBrush x:Key="AuraInfoTagText" Color="#93C5FD" />
 
     <!-- Segmented control (tabs / theme picker) -->
-    <SolidColorBrush x:Key="AuraSegmentBorder" Color="#333339" />
-    <SolidColorBrush x:Key="AuraSegmentHoverBorder" Color="#37373C" />
-    <SolidColorBrush x:Key="AuraSegmentHoverBackground" Color="#151518" />
-    <SolidColorBrush x:Key="AuraSegmentActiveBorder" Color="#4F4091" />
-    <SolidColorBrush x:Key="AuraSegmentActiveBackground" Color="#1D192D" />
+    <SolidColorBrush x:Key="AuraSegmentBorder" Color="#1E1E24" />
+    <SolidColorBrush x:Key="AuraSegmentHoverBorder" Color="#2A2A32" />
+    <SolidColorBrush x:Key="AuraSegmentHoverBackground" Color="#141417" />
+    <SolidColorBrush x:Key="AuraSegmentActiveBorder" Color="#6660A5FA" />
+    <SolidColorBrush x:Key="AuraSegmentActiveBackground" Color="#2660A5FA" />
 
     <!-- Caveat banners: tone 42% border over bd-subtle, tone 8% fill over bg-subtle -->
-    <SolidColorBrush x:Key="AuraWarnBannerBackground" Color="#201C14" />
-    <SolidColorBrush x:Key="AuraWarnBannerBorder" Color="#695122" />
-    <SolidColorBrush x:Key="AuraErrBannerBackground" Color="#231617" />
-    <SolidColorBrush x:Key="AuraErrBannerBorder" Color="#793332" />
-    <SolidColorBrush x:Key="AuraPrimaryHoverOverlay" Color="#1A0A0A0B" />
-    <SolidColorBrush x:Key="AuraScrollThumb" Color="#26262B" />
-    <SolidColorBrush x:Key="AuraScrollThumbHover" Color="#82828C" />
+    <SolidColorBrush x:Key="AuraWarnBannerBackground" Color="#66451A03" />
+    <SolidColorBrush x:Key="AuraWarnBannerBorder" Color="#6678350F" />
+    <SolidColorBrush x:Key="AuraErrBannerBackground" Color="#66450A0A" />
+    <SolidColorBrush x:Key="AuraErrBannerBorder" Color="#667F1D1D" />
+    <SolidColorBrush x:Key="AuraPrimaryHoverOverlay" Color="#1A60A5FA" />
+    <SolidColorBrush x:Key="AuraScrollThumb" Color="#2A2A32" />
+    <SolidColorBrush x:Key="AuraScrollThumbHover" Color="#3A3A46" />
 
     <!-- Text: fg / fg-muted / fg-dim -->
-    <SolidColorBrush x:Key="AuraTextBright" Color="#E8E8EA" />
-    <SolidColorBrush x:Key="AuraTextPrimary" Color="#D4D4D7" />
-    <SolidColorBrush x:Key="AuraTextSecondary" Color="#8B8B94" />
-    <SolidColorBrush x:Key="AuraTextMuted" Color="#82828C" />
+    <SolidColorBrush x:Key="AuraTextBright" Color="#E4E4E8" />
+    <SolidColorBrush x:Key="AuraTextPrimary" Color="#E4E4E8" />
+    <SolidColorBrush x:Key="AuraTextSecondary" Color="#7A7A8A" />
+    <SolidColorBrush x:Key="AuraTextMuted" Color="#4A4A58" />
 
     <!-- Borders -->
-    <SolidColorBrush x:Key="AuraBorder" Color="#26262B" />
-    <SolidColorBrush x:Key="AuraBorderSubtle" Color="#1D1D22" />
+    <SolidColorBrush x:Key="AuraBorder" Color="#1E1E24" />
+    <SolidColorBrush x:Key="AuraBorderSubtle" Color="#17171C" />
 
     <!-- Accent: fills use AuraAccent, text and icons use AuraAccentSoft -->
-    <SolidColorBrush x:Key="AuraAccent" Color="#7C5CFF" />
-    <SolidColorBrush x:Key="AuraAccentSoft" Color="#A78BFF" />
-    <SolidColorBrush x:Key="AuraAccentPurple" Color="#A78BFF" />
-    <SolidColorBrush x:Key="AuraAccentLight" Color="#A78BFF" />
+    <SolidColorBrush x:Key="AuraAccent" Color="#60A5FA" />
+    <SolidColorBrush x:Key="AuraAccentSoft" Color="#60A5FA" />
+    <SolidColorBrush x:Key="AuraAccentPurple" Color="#A78BFA" />
+    <SolidColorBrush x:Key="AuraAccentLight" Color="#60A5FA" />
 
     <!-- Semantic tones (never color-only: pair with text or an icon) -->
-    <SolidColorBrush x:Key="AuraOk" Color="#3FB950" />
-    <SolidColorBrush x:Key="AuraWarn" Color="#D29922" />
-    <SolidColorBrush x:Key="AuraErr" Color="#F85149" />
-    <SolidColorBrush x:Key="AuraInfo" Color="#64C8C0" />
-    <SolidColorBrush x:Key="AuraAccentTeal" Color="#64C8C0" />
-    <SolidColorBrush x:Key="AuraSuccess" Color="#3FB950" />
-    <SolidColorBrush x:Key="AuraAmber" Color="#D29922" />
-    <SolidColorBrush x:Key="AuraWarning" Color="#D29922" />
-    <SolidColorBrush x:Key="AuraDanger" Color="#F85149" />
-    <SolidColorBrush x:Key="AuraCritical" Color="#F85149" />
+    <SolidColorBrush x:Key="AuraOk" Color="#4ADE80" />
+    <SolidColorBrush x:Key="AuraWarn" Color="#FBBF24" />
+    <SolidColorBrush x:Key="AuraErr" Color="#F87171" />
+    <SolidColorBrush x:Key="AuraInfo" Color="#60A5FA" />
+    <SolidColorBrush x:Key="AuraAccentTeal" Color="#2DD4BF" />
+    <SolidColorBrush x:Key="AuraSuccess" Color="#4ADE80" />
+    <SolidColorBrush x:Key="AuraAmber" Color="#FBBF24" />
+    <SolidColorBrush x:Key="AuraWarning" Color="#FBBF24" />
+    <SolidColorBrush x:Key="AuraDanger" Color="#F87171" />
+    <SolidColorBrush x:Key="AuraCritical" Color="#F87171" />
+
+    <!-- Named hues -->
+    <SolidColorBrush x:Key="AuraHueCoral" Color="#F87171" />
+    <SolidColorBrush x:Key="AuraHueSky" Color="#38BDF8" />
+    <SolidColorBrush x:Key="AuraHueMint" Color="#4ADE80" />
+    <SolidColorBrush x:Key="AuraHueAmber" Color="#FBBF24" />
+    <SolidColorBrush x:Key="AuraHueViolet" Color="#A78BFA" />
+
+    <!-- Glow tints and pill fills (Mission Control recipe) -->
+    <SolidColorBrush x:Key="AuraVioletTint" Color="#26A78BFA" />
+    <SolidColorBrush x:Key="AuraVioletLine" Color="#66A78BFA" />
+    <SolidColorBrush x:Key="AuraVioletStrong" Color="#40A78BFA" />
+    <SolidColorBrush x:Key="AuraAccentPillFill" Color="#66172554" />
+    <SolidColorBrush x:Key="AuraAccentPillLine" Color="#661E3A8A" />
+    <SolidColorBrush x:Key="AuraOkPillFill" Color="#66052E16" />
+    <SolidColorBrush x:Key="AuraOkPillLine" Color="#6614532D" />
+    <SolidColorBrush x:Key="AuraWarnPillFill" Color="#66451A03" />
+    <SolidColorBrush x:Key="AuraWarnPillLine" Color="#6678350F" />
+    <SolidColorBrush x:Key="AuraErrPillFill" Color="#66450A0A" />
+    <SolidColorBrush x:Key="AuraErrPillLine" Color="#667F1D1D" />
+    <SolidColorBrush x:Key="AuraInfoPillFill" Color="#66172554" />
+    <SolidColorBrush x:Key="AuraInfoPillLine" Color="#661E3A8A" />
 
     <!-- Status pill tints (fill: tone 10% over bg-subtle) and lines (border: tone 38% over bd) -->
-    <SolidColorBrush x:Key="AuraAccentTint" Color="#1C182B" />
-    <SolidColorBrush x:Key="AuraAccentLine" Color="#473B7C" />
-    <SolidColorBrush x:Key="AuraOkTint" Color="#162219" />
-    <SolidColorBrush x:Key="AuraOkLine" Color="#305E39" />
-    <SolidColorBrush x:Key="AuraWarnTint" Color="#241F14" />
-    <SolidColorBrush x:Key="AuraWarnLine" Color="#675228" />
-    <SolidColorBrush x:Key="AuraErrTint" Color="#281718" />
-    <SolidColorBrush x:Key="AuraErrLine" Color="#763636" />
-    <SolidColorBrush x:Key="AuraInfoTint" Color="#192324" />
-    <SolidColorBrush x:Key="AuraInfoLine" Color="#3E6464" />
+    <SolidColorBrush x:Key="AuraAccentTint" Color="#2660A5FA" />
+    <SolidColorBrush x:Key="AuraAccentLine" Color="#6660A5FA" />
+    <SolidColorBrush x:Key="AuraOkTint" Color="#264ADE80" />
+    <SolidColorBrush x:Key="AuraOkLine" Color="#664ADE80" />
+    <SolidColorBrush x:Key="AuraWarnTint" Color="#26FBBF24" />
+    <SolidColorBrush x:Key="AuraWarnLine" Color="#66FBBF24" />
+    <SolidColorBrush x:Key="AuraErrTint" Color="#26F87171" />
+    <SolidColorBrush x:Key="AuraErrLine" Color="#66F87171" />
+    <SolidColorBrush x:Key="AuraInfoTint" Color="#2660A5FA" />
+    <SolidColorBrush x:Key="AuraInfoLine" Color="#6660A5FA" />
 
     <!-- Legacy keys consumed by existing views (mapped onto the tokens above) -->
-    <SolidColorBrush x:Key="AuraAccentPurpleSemi" Color="#1C182B" />
-    <SolidColorBrush x:Key="AuraAccentTealSemi" Color="#192324" />
-    <SolidColorBrush x:Key="AuraAmberSemi" Color="#241F14" />
-    <SolidColorBrush x:Key="AuraCoralSemi" Color="#281718" />
-    <SolidColorBrush x:Key="AuraIconBadgeBg" Color="#1C182B" />
-    <SolidColorBrush x:Key="AuraNeutralBadge" Color="#16161A" />
-    <SolidColorBrush x:Key="AuraOverlayLight" Color="#151519" />
-    <SolidColorBrush x:Key="AuraOverlaySubtle" Color="#A816161A" />
-    <SolidColorBrush x:Key="AuraOverlayFaint" Color="#9416161A" />
-    <SolidColorBrush x:Key="AuraTrackBg" Color="#16161A" />
-    <SolidColorBrush x:Key="AuraSuccessBadge" Color="#162219" />
-    <SolidColorBrush x:Key="AuraSuccessTint" Color="#162219" />
-    <SolidColorBrush x:Key="AuraWarningBadge" Color="#241F14" />
-    <SolidColorBrush x:Key="AuraCriticalBadge" Color="#281718" />
-    <SolidColorBrush x:Key="AuraInfoBadge" Color="#192324" />
-    <SolidColorBrush x:Key="AuraAccentPurpleBadge" Color="#1C182B" />
-    <SolidColorBrush x:Key="AuraAccentTealBadge" Color="#192324" />
-    <SolidColorBrush x:Key="AuraAmberBadge" Color="#241F14" />
-    <SolidColorBrush x:Key="AuraBlueBadge" Color="#192324" />
-    <SolidColorBrush x:Key="AuraCriticalSeverity" Color="#311A1B" />
-    <SolidColorBrush x:Key="AuraCoralSeverity" Color="#311A1B" />
-    <SolidColorBrush x:Key="AuraAmberSeverity" Color="#2C2415" />
-    <SolidColorBrush x:Key="AuraSuccessSeverity" Color="#17291C" />
+    <SolidColorBrush x:Key="AuraAccentPurpleSemi" Color="#26A78BFA" />
+    <SolidColorBrush x:Key="AuraAccentTealSemi" Color="#262DD4BF" />
+    <SolidColorBrush x:Key="AuraAmberSemi" Color="#26FBBF24" />
+    <SolidColorBrush x:Key="AuraCoralSemi" Color="#26F87171" />
+    <SolidColorBrush x:Key="AuraIconBadgeBg" Color="#141417" />
+    <SolidColorBrush x:Key="AuraNeutralBadge" Color="#1A1A1E" />
+    <SolidColorBrush x:Key="AuraOverlayLight" Color="#1A1A1E" />
+    <SolidColorBrush x:Key="AuraOverlaySubtle" Color="#A81A1A1E" />
+    <SolidColorBrush x:Key="AuraOverlayFaint" Color="#99141417" />
+    <SolidColorBrush x:Key="AuraTrackBg" Color="#1A1A1E" />
+    <SolidColorBrush x:Key="AuraSuccessBadge" Color="#66052E16" />
+    <SolidColorBrush x:Key="AuraSuccessTint" Color="#66052E16" />
+    <SolidColorBrush x:Key="AuraWarningBadge" Color="#66451A03" />
+    <SolidColorBrush x:Key="AuraCriticalBadge" Color="#66450A0A" />
+    <SolidColorBrush x:Key="AuraInfoBadge" Color="#66172554" />
+    <SolidColorBrush x:Key="AuraAccentPurpleBadge" Color="#26A78BFA" />
+    <SolidColorBrush x:Key="AuraAccentTealBadge" Color="#262DD4BF" />
+    <SolidColorBrush x:Key="AuraAmberBadge" Color="#66451A03" />
+    <SolidColorBrush x:Key="AuraBlueBadge" Color="#66172554" />
+    <SolidColorBrush x:Key="AuraCriticalSeverity" Color="#40F87171" />
+    <SolidColorBrush x:Key="AuraCoralSeverity" Color="#40F87171" />
+    <SolidColorBrush x:Key="AuraAmberSeverity" Color="#40FBBF24" />
+    <SolidColorBrush x:Key="AuraSuccessSeverity" Color="#404ADE80" />
 
 
     <!-- ─────────────────────────────────────────────── -->
     <!--  3. GRADIENT BRUSHES                            -->
-    <!--  Brand mark: accent → accent-soft (bottom-right).-->
+    <!--  All flat: the accent is a solid, never a sweep.-->
     <!--  Shell and score card are flat by design; the   -->
     <!--  glow brushes are transparent (no ambient glow). -->
     <!-- ─────────────────────────────────────────────── -->
 
     <LinearGradientBrush x:Key="AuraGradientAccent" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#7C5CFF" Offset="0" />
-        <GradientStop Color="#A78BFF" Offset="1" />
+        <GradientStop Color="#60A5FA" Offset="0" />
+        <GradientStop Color="#60A5FA" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="AuraGradientVertical" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#7C5CFF" Offset="0" />
-        <GradientStop Color="#A78BFF" Offset="1" />
+        <GradientStop Color="#60A5FA" Offset="0" />
+        <GradientStop Color="#60A5FA" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="AuraGradientHorizontal" StartPoint="0,0.5" EndPoint="1,0.5">
-        <GradientStop Color="#7C5CFF" Offset="0" />
-        <GradientStop Color="#A78BFF" Offset="1" />
+        <GradientStop Color="#60A5FA" Offset="0" />
+        <GradientStop Color="#60A5FA" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="AuraGradientWarm" StartPoint="0,0.5" EndPoint="1,0.5">
-        <GradientStop Color="#F85149" Offset="0" />
-        <GradientStop Color="#D29922" Offset="1" />
+        <GradientStop Color="#FF6F5E" Offset="0" />
+        <GradientStop Color="#FFB23E" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="AuraSidebarGradient" StartPoint="0.5,0" EndPoint="0.5,1">
-        <GradientStop Color="#101012" Offset="0" />
-        <GradientStop Color="#101012" Offset="1" />
+        <GradientStop Color="#0F0F12" Offset="0" />
+        <GradientStop Color="#0F0F12" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="AuraGradientScoreCard" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#111113" Offset="0" />
-        <GradientStop Color="#111113" Offset="0.5" />
-        <GradientStop Color="#111113" Offset="1" />
+        <GradientStop Color="#0F0F12" Offset="0" />
+        <GradientStop Color="#0F0F12" Offset="0.5" />
+        <GradientStop Color="#0F0F12" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="AuraGradientLogo" StartPoint="0,0.5" EndPoint="1,0.5">
-        <GradientStop Color="#E8E8EA" Offset="0" />
-        <GradientStop Color="#A78BFF" Offset="1" />
+        <GradientStop Color="#E4E4E8" Offset="0" />
+        <GradientStop Color="#E4E4E8" Offset="1" />
     </LinearGradientBrush>
     <RadialGradientBrush x:Key="AuraGlowViolet" Center="0.5,0.4" RadiusX="0.6" RadiusY="0.8">
         <GradientStop Color="#00000000" Offset="0" />
@@ -256,8 +281,8 @@
     <!--  for tabular figures and slashed zero.          -->
     <!-- ─────────────────────────────────────────────── -->
 
-    <FontFamily x:Key="AuraFontFamily">Segoe UI</FontFamily>
-    <FontFamily x:Key="AuraFontFamilyMono">Cascadia Mono, Consolas</FontFamily>
+    <FontFamily x:Key="AuraFontFamily">pack://application:,,,/Assets/Fonts/#Outfit, Segoe UI</FontFamily>
+    <FontFamily x:Key="AuraFontFamilyMono">pack://application:,,,/Assets/Fonts/#JetBrains Mono, Consolas</FontFamily>
 
 
     <!-- ─────────────────────────────────────────────── -->
@@ -287,14 +312,14 @@
     <sys:Double x:Key="AuraFontSizeLG">16</sys:Double>
 
     <!-- KPI value (mono, tabular) -->
-    <sys:Double x:Key="AuraFontSizeKpi">18</sys:Double>
+    <sys:Double x:Key="AuraFontSizeKpi">24</sys:Double>
     <sys:Double x:Key="AuraFontSizeXL">18</sys:Double>
 
     <!-- Secondary page title -->
     <sys:Double x:Key="AuraFontSizeTitle">20</sys:Double>
 
     <!-- Page title -->
-    <sys:Double x:Key="AuraFontSizeDisplay">24</sys:Double>
+    <sys:Double x:Key="AuraFontSizeDisplay">20</sys:Double>
 
     <!-- Hero: dashboard health score only — use AuraFontFamilyMono -->
     <sys:Double x:Key="AuraFontSizeHero">64</sys:Double>
@@ -349,8 +374,8 @@
 
     <!-- ─────────────────────────────────────────────── -->
     <!--  7. RADIUS SCALE                                -->
-    <!--  Cards 12, page actions and dialog buttons 8,   -->
-    <!--  controls and nav 6, tags 4, pills full.        -->
+    <!--  Mission Control scale: cards 12 (xl), inputs   -->
+    <!--  8 (lg), buttons and nav 6, tags 4.             -->
     <!-- ─────────────────────────────────────────────── -->
 
     <!-- 4px — tags, tiny badges -->
@@ -362,7 +387,7 @@
 
     <!-- 8px — page actions, primary buttons, dialog buttons, stat tiles -->
     <CornerRadius x:Key="AuraRadiusBase">8</CornerRadius>
-    <CornerRadius x:Key="AuraRadiusAction">8</CornerRadius>
+    <CornerRadius x:Key="AuraRadiusAction">6</CornerRadius>
 
     <!-- 6px — legacy "medium" controls (buttons, icon badges, nav items) -->
     <CornerRadius x:Key="AuraRadiusM">6</CornerRadius>
@@ -389,7 +414,7 @@
     <sys:Double x:Key="AuraIconBadgeIconSize">16</sys:Double>
 
     <!-- Hit targets: 40px default, 44px for touch/primary -->
-    <sys:Double x:Key="AuraNavButtonHeight">40</sys:Double>
+    <sys:Double x:Key="AuraNavButtonHeight">36</sys:Double>
     <sys:Double x:Key="AuraHitTarget">40</sys:Double>
 
 

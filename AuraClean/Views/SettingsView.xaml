@@ -1,13 +1,14 @@
 <UserControl x:Class="AuraClean.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:AuraClean.Converters"
              xmlns:controls="clr-namespace:AuraClean.Views.Controls">
 
     <UserControl.Resources>
         <!-- Toggle style matching Aura theme -->
-        <Style x:Key="AuraToggle" TargetType="CheckBox">
+        <Style x:Key="AuraToggle" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
             <Setter Property="Foreground" Value="{DynamicResource AuraTextPrimary}" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Margin" Value="0,4" />
@@ -42,10 +43,10 @@
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
                     <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                        <materialDesign:PackIcon Kind="CogOutline" Width="16" Height="16"
+                        <fi:FluentIcon Kind="CogOutline" Width="16" Height="16"
                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <TextBlock Text="App Settings" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
+                    <TextBlock Text="Settings" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
                 </StackPanel>
                 <TextBlock Text="Configure AuraClean preferences and defaults" Style="{StaticResource AuraPageSubtitle}" />
             </StackPanel>
@@ -63,7 +64,7 @@
                         Command="{Binding SaveSettingsCommand}"
                         Padding="20,10" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="ContentSave" Width="16" Height="16"
+                        <fi:FluentIcon Kind="ContentSave" Width="16" Height="16"
                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
                         <TextBlock Text="Save" VerticalAlignment="Center" FontSize="13" />
                     </StackPanel>
@@ -73,7 +74,7 @@
                         Command="{Binding ResetToDefaultsCommand}"
                         Padding="16,8">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Restore" Width="16" Height="16"
+                        <fi:FluentIcon Kind="Restore" Width="16" Height="16"
                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
                         <TextBlock Text="Reset" VerticalAlignment="Center" FontSize="13" />
                     </StackPanel>
@@ -90,7 +91,7 @@
                 <Border Style="{StaticResource AuraCard}" Margin="0,0,0,12">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                            <materialDesign:PackIcon Kind="ThemeLightDark" Width="16" Height="16"
+                            <fi:FluentIcon Kind="ThemeLightDark" Width="16" Height="16"
                                                      Foreground="{DynamicResource AuraTextMuted}"
                                                      VerticalAlignment="Center" />
                             <TextBlock Text="Appearance" Style="{StaticResource SectionHeader}" Margin="10,0,0,0" />
@@ -105,7 +106,7 @@
                                              AutomationProperties.Name="Auto (system)"
                                              IsChecked="{Binding SelectedThemeMode, Converter={StaticResource EnumEquals}, ConverterParameter=Auto}">
                                     <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="ThemeLightDark" Width="16" Height="16"
+                                        <fi:FluentIcon Kind="ThemeLightDark" Width="16" Height="16"
                                                                  VerticalAlignment="Center" Margin="0,0,8,0" />
                                         <TextBlock Text="Auto (system)" VerticalAlignment="Center" />
                                     </StackPanel>
@@ -114,7 +115,7 @@
                                              AutomationProperties.Name="Light"
                                              IsChecked="{Binding SelectedThemeMode, Converter={StaticResource EnumEquals}, ConverterParameter=Light}">
                                     <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="WeatherSunny" Width="16" Height="16"
+                                        <fi:FluentIcon Kind="WeatherSunny" Width="16" Height="16"
                                                                  VerticalAlignment="Center" Margin="0,0,8,0" />
                                         <TextBlock Text="Light" VerticalAlignment="Center" />
                                     </StackPanel>
@@ -123,7 +124,7 @@
                                              AutomationProperties.Name="Dark"
                                              IsChecked="{Binding SelectedThemeMode, Converter={StaticResource EnumEquals}, ConverterParameter=Dark}">
                                     <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="WeatherNight" Width="16" Height="16"
+                                        <fi:FluentIcon Kind="WeatherNight" Width="16" Height="16"
                                                                  VerticalAlignment="Center" Margin="0,0,8,0" />
                                         <TextBlock Text="Dark" VerticalAlignment="Center" />
                                     </StackPanel>
@@ -137,7 +138,7 @@
                 <Border Style="{StaticResource AuraCard}" Margin="0,0,0,12">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                            <materialDesign:PackIcon Kind="CogOutline" Width="16" Height="16"
+                            <fi:FluentIcon Kind="CogOutline" Width="16" Height="16"
                                                      Foreground="{DynamicResource AuraTextMuted}"
                                                      VerticalAlignment="Center" />
                             <TextBlock Text="General" Style="{StaticResource SectionHeader}" Margin="10,0,0,0" />
@@ -171,7 +172,7 @@
                         Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                            <materialDesign:PackIcon Kind="Broom" Width="16" Height="16"
+                            <fi:FluentIcon Kind="Broom" Width="16" Height="16"
                                                      Foreground="{DynamicResource AuraTextMuted}"
                                                      VerticalAlignment="Center" />
                             <TextBlock Text="Cleaner Defaults" Style="{StaticResource SectionHeader}" Margin="10,0,0,0" />
@@ -185,7 +186,7 @@
                             <CheckBox Style="{StaticResource AuraToggle}" Width="220"
                                       IsChecked="{Binding CleanWindowsUpdate}" Content="Windows Update Cache" />
                             <CheckBox Style="{StaticResource AuraToggle}" Width="220"
-                                      IsChecked="{Binding CleanPrefetch}" Content="Prefetch Files" />
+                                      IsChecked="{Binding CleanPrefetch}" Content="Prefetch Data" />
                             <CheckBox Style="{StaticResource AuraToggle}" Width="220"
                                       IsChecked="{Binding CleanCrashDumps}" Content="Crash Dumps" />
                             <CheckBox Style="{StaticResource AuraToggle}" Width="220"
@@ -195,7 +196,7 @@
                             <CheckBox Style="{StaticResource AuraToggle}" Width="220"
                                       IsChecked="{Binding CleanThumbnailCache}" Content="Thumbnail Cache" />
                             <CheckBox Style="{StaticResource AuraToggle}" Width="220"
-                                      IsChecked="{Binding CleanWindowsLogs}" Content="Windows Logs" />
+                                      IsChecked="{Binding CleanWindowsLogs}" Content="Log Files" />
                         </WrapPanel>
 
                         <Rectangle Height="1" Fill="{DynamicResource AuraBorderSubtle}" Margin="0,12" />
@@ -231,7 +232,7 @@
                         Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                            <materialDesign:PackIcon Kind="Toolbox" Width="16" Height="16"
+                            <fi:FluentIcon Kind="Toolbox" Width="16" Height="16"
                                                      Foreground="{DynamicResource AuraTextMuted}"
                                                      VerticalAlignment="Center" />
                             <TextBlock Text="Tool Defaults" Style="{StaticResource SectionHeader}" Margin="10,0,0,0" />
@@ -286,7 +287,7 @@
                         Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                            <materialDesign:PackIcon Kind="ShieldOff" Width="16" Height="16"
+                            <fi:FluentIcon Kind="ShieldOff" Width="16" Height="16"
                                                      Foreground="{DynamicResource AuraTextMuted}"
                                                      VerticalAlignment="Center" />
                             <TextBlock Text="Quarantine" Style="{StaticResource SectionHeader}" Margin="10,0,0,0" />
@@ -320,7 +321,7 @@
                         Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                            <materialDesign:PackIcon Kind="ClipboardTextClock" Width="16" Height="16"
+                            <fi:FluentIcon Kind="ClipboardTextClock" Width="16" Height="16"
                                                      Foreground="{DynamicResource AuraTextMuted}"
                                                      VerticalAlignment="Center" />
                             <TextBlock Text="History &amp; Logging" Style="{StaticResource SectionHeader}" Margin="10,0,0,0" />
@@ -353,7 +354,7 @@
                         Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                            <materialDesign:PackIcon Kind="ClockOutline" Width="16" Height="16"
+                            <fi:FluentIcon Kind="ClockOutline" Width="16" Height="16"
                                                      Foreground="{DynamicResource AuraTextMuted}"
                                                      VerticalAlignment="Center" />
                             <TextBlock Text="Scheduled Cleanup" Style="{StaticResource SectionHeader}" Margin="10,0,0,0" />
@@ -441,7 +442,7 @@
                         Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                            <materialDesign:PackIcon Kind="ShieldOff" Width="16" Height="16"
+                            <fi:FluentIcon Kind="ShieldOff" Width="16" Height="16"
                                                      Foreground="{DynamicResource AuraTextMuted}"
                                                      VerticalAlignment="Center" />
                             <TextBlock Text="Cleaner Exclusions" Style="{StaticResource SectionHeader}" Margin="10,0,0,0" />
@@ -454,7 +455,7 @@
                                     Command="{Binding AddExcludedFileCommand}"
                                     Padding="14,6" Margin="0,0,8,0">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Kind="FilePlusOutline" Width="15" Height="15"
+                                    <fi:FluentIcon Kind="FilePlusOutline" Width="15" Height="15"
                                                      VerticalAlignment="Center" Margin="0,0,6,0" />
                                     <TextBlock Text="Add file" VerticalAlignment="Center" FontSize="12" />
                                 </StackPanel>
@@ -463,7 +464,7 @@
                                     Command="{Binding AddExcludedFolderCommand}"
                                     Padding="14,6">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Kind="FolderPlusOutline" Width="15" Height="15"
+                                    <fi:FluentIcon Kind="FolderPlusOutline" Width="15" Height="15"
                                                      VerticalAlignment="Center" Margin="0,0,6,0" />
                                     <TextBlock Text="Add folder" VerticalAlignment="Center" FontSize="12" />
                                 </StackPanel>
@@ -496,7 +497,7 @@
                                                     CommandParameter="{Binding}"
                                                     Padding="10,4" Margin="8,0,0,0">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <materialDesign:PackIcon Kind="Close" Width="14" Height="14"
+                                                    <fi:FluentIcon Kind="Close" Width="14" Height="14"
                                                              VerticalAlignment="Center" Margin="0,0,4,0" />
                                                     <TextBlock Text="Remove" VerticalAlignment="Center" FontSize="12" />
                                                 </StackPanel>
@@ -512,9 +513,9 @@
                 <!-- Storage path info -->
                 <Border Style="{StaticResource AuraCard}" Margin="0,0,0,20"
                         Padding="14"
-                        Background="{StaticResource AuraOverlaySubtle}">
+                        Background="{DynamicResource AuraOverlaySubtle}">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="FolderOutline" Width="16" Height="16"
+                        <fi:FluentIcon Kind="FolderOutline" Width="16" Height="16"
                                                  Foreground="{DynamicResource AuraTextSecondary}"
                                                  VerticalAlignment="Center" />
                         <TextBlock FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"

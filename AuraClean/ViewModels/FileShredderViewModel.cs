@@ -37,9 +37,9 @@ public partial class FileShredderViewModel : ObservableObject
     {
         get
         {
-            if (Files.Count == 0) return "ADD FILES TO SHRED";
-            if (SelectedCount == 0) return "SELECT FILES TO SHRED";
-            return $"SHRED {SelectedCount} FILE{(SelectedCount != 1 ? "S" : "")}";
+            if (Files.Count == 0) return "Add Files to Shred";
+            if (SelectedCount == 0) return "Select Files to Shred";
+            return $"Shred {SelectedCount} File{(SelectedCount != 1 ? "s" : "")}";
         }
     }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AuraClean.Models;
@@ -36,6 +37,8 @@ public static class QualityPassTests
         SectionAsync("ForceDeleteService dry run is honest and protected paths stay refused", TestForceDeleteServiceSafety).GetAwaiter().GetResult();
 
         Section("Dashboard junk tile never claims 'Nothing to clean' without a completed scan", TestJunkTileStates);
+        Section("Dashboard widgets: storage breakdown, recommendations, live samples", TestDashboardWidgets);
+        Section("Pages never claim results before a scan has run", TestHonestPreScanStates);
         Section("Quick Clean confirmation cannot be disabled by the dialog setting", TestQuickCleanPromptGate);
         Section("Counts use correct singular/plural wording", TestPluralization);
         Section("Screen readers get readable names for list rows (no CLR type names or record dumps)", TestScreenReaderRowNames);
@@ -98,6 +101,92 @@ public static class QualityPassTests
         await running;
         Check(scannerThread != -1 && scannerThread != callerThread, "The scan itself runs on a worker thread, not the calling thread");
         Check(vm.HasCompletedAnalysis && !vm.IsBusy, "The analysis still completes normally afterwards");
+    }
+
+    private static void TestHonestPreScanStates()
+    {
+        var dupes = new DuplicateFinderViewModel();
+        Check(dupes.EmptyStateTitle == "No scan yet", "Duplicate Finder says 'No scan yet' before scanning, not 'No duplicates found'");
+        dupes.HasScanned = true;
+        Check(dupes.EmptyStateTitle == "No duplicates found", "...and 'No duplicates found' only after a scan");
+
+        var recovery = new FileRecoveryViewModel();
+        Check(recovery.EmptyStateTitle == "No scan yet", "File Recovery says 'No scan yet' before scanning");
+        recovery.HasScanned = true;
+        Check(recovery.EmptyStateTitle == "Recycle Bin is empty", "...and reports an empty Recycle Bin only after a scan");
+
+        var drive = new DriveOptimizeEntry();
+        Check(drive.FragmentText == "—", "An unanalyzed drive shows '—', not '0%' fragmented");
+        drive.FragmentPercent = 12;
+        drive.IsAnalyzed = true;
+        Check(drive.FragmentText == "12%", "An analyzed drive shows its measured fragmentation");
+
+        var updater = new SoftwareUpdaterViewModel();
+        Check(!updater.CanUpdate, "Update Selected is disabled before a check finds anything");
+        updater.OutdatedCount = 2;
+        Check(updater.CanUpdate, "...and enabled once outdated programs are found");
+        updater.IsBusy = true;
+        Check(!updater.CanUpdate, "...and disabled again while busy");
+    }
+
+    private static void TestDashboardWidgets()
+    {
+        const long GB = 1L << 30;
+
+        // Storage breakdown: known parts, "Other files" fills the rest of used space, then "Free".
+        var parts = MainViewModel.ComputeStorageBreakdown(total: 100 * GB, used: 60 * GB, programs: 20 * GB, junk: 5 * GB, recycleBin: 0);
+        Check(string.Join(",", parts.Select(p => p.Name)) == "Programs,Cleanable junk,Other files,Free",
+            "Empty slices (Recycle Bin = 0) are left out; Other files and Free always show");
+        Check(parts.Single(p => p.Name == "Other files").Bytes == 35 * GB && parts.Single(p => p.Name == "Free").Bytes == 40 * GB,
+            "Other files = used − known parts; Free = total − used");
+        Check(parts.Sum(p => p.Bytes) == 100 * GB, "The slices add up to the drive size");
+
+        var over = MainViewModel.ComputeStorageBreakdown(100 * GB, 10 * GB, programs: 30 * GB, junk: 10 * GB, recycleBin: 0);
+        Check(over.Where(p => p.Name != "Free").Sum(p => p.Bytes) <= 10 * GB && over.All(p => p.Bytes >= 0),
+            "Estimates larger than the used space are scaled down, never overflowing the bar");
+
+        // Recommendations.
+        var now = new DateTime(2026, 11, 28, 12, 0, 0);
+        var healthy = new InsightInputs(0, now.AddDays(-1), "C:", 50, 200 * GB, 0, 40, 0, now.AddDays(-2), now);
+        var good = MainViewModel.BuildInsights(healthy);
+        Check(good.Count == 1 && good[0].Tone == "Ok" && !good[0].HasAction, "A healthy system gets a single 'all good' row with no action");
+
+        var bad = MainViewModel.BuildInsights(healthy with
+        {
+            SevereThreats = 2, DriveFreePercent = 3, JunkBytes = 2 * GB, MemoryPercent = 92,
+            LastThreatScan = null, HighImpactStartup = 4, LastCleaned = default,
+        });
+        Check(bad.Count == 5, $"At most five recommendations are shown ({bad.Count})");
+        Check(bad[0].Tone == "Err" && bad[0].ViewName == "ThreatScanner" && bad[1].Tone == "Err" && bad[1].ViewName == "LargeFiles",
+            "Threats come first, then a nearly full drive (critical below 5% free)");
+        Check(bad.All(i => i.HasAction && MainViewModel.KnownViews.Contains(i.ViewName)), "Every actionable row opens a page that exists");
+        Check(MainViewModel.BuildInsights(healthy with { LastThreatScan = now.AddDays(-10) }).Any(i => i.Title.Contains("10 days")),
+            "A stale threat scan is reported with its age");
+        Check(MainViewModel.BuildInsights(healthy with { SevereThreats = 1 })[0].Title == "1 serious threat found", "Singular wording for one threat");
+
+        // Live samples and tones.
+        var history = Array.Empty<double>();
+        for (int i = 0; i < 70; i++)
+            history = ResourceMetric.AppendSample(history, i, ResourceMetric.HistoryLength);
+        Check(history.Length == 60 && history[0] == 10 && history[^1] == 69, "Sample history keeps the newest 60 values in order");
+        Check(ResourceMetric.LoadToneKey(50, "AuraHueSky") == "AuraHueSky" && ResourceMetric.LoadToneKey(80, "AuraHueSky") == "AuraWarn"
+              && ResourceMetric.LoadToneKey(95, "AuraHueSky") == "AuraErr" && ResourceMetric.LoadToneKey(double.NaN, "AuraHueSky") == "AuraHueSky",
+            "Load colors: own hue when normal, warning from 75%, error from 90%, own hue when unavailable");
+        Check(double.IsNaN(ResourceMonitor.ClampPercent(double.NaN)) && ResourceMonitor.ClampPercent(130) == 100 && ResourceMonitor.ClampPercent(-2) == 0,
+            "Counter readings are clamped to 0–100 and unavailable stays unavailable");
+        using (var monitor = new ResourceMonitor(Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\')))
+        {
+            Thread.Sleep(250);
+            var s = monitor.Read();
+            Check(!double.IsNaN(s.MemoryPercent) && s.MemoryTotalBytes > 0, $"Live memory reading works ({s.MemoryPercent:0}%)");
+            Check(double.IsNaN(s.CpuPercent) || s.CpuPercent is >= 0 and <= 100, $"Live CPU reading is a percentage or unavailable ({s.CpuPercent:0.#})");
+        }
+
+        // Relative times.
+        Check(MainViewModel.FormatAgo(now.AddSeconds(-20), now) == "Just now" && MainViewModel.FormatAgo(now.AddMinutes(-5), now) == "5 min ago"
+              && MainViewModel.FormatAgo(now.AddHours(-3), now) == "3 h ago" && MainViewModel.FormatAgo(now.AddDays(-2), now) == "2 d ago"
+              && MainViewModel.FormatAgo(now.AddSeconds(30), now) == "Just now",
+            "Recent activity times read naturally (and a future stamp is 'Just now')");
     }
 
     private static void TestJunkTileStates()

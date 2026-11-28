@@ -5,7 +5,7 @@
   <p>
     <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-blue?style=flat-square&logo=windows" alt="Platform" />
     <img src="https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet" alt=".NET 10" />
-    <img src="https://img.shields.io/badge/Version-1.5.1-7C5CFC?style=flat-square" alt="v1.5.1" />
+    <img src="https://img.shields.io/badge/Version-1.6.0--rc.2-5C6600?style=flat-square" alt="v1.6.0-rc.2" />
     <img src="https://img.shields.io/badge/License-MIT-2ea44f?style=flat-square" alt="MIT License" />
   </p>
 

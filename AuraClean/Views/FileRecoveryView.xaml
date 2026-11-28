@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraClean.Views.FileRecoveryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:AuraClean.Converters">
 
@@ -16,8 +17,8 @@
         <!-- Title -->
         <StackPanel Grid.Row="0" Margin="0,0,0,20">
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <materialDesign:PackIcon Kind="FileRestore" Width="16" Height="16"
+                <Border Style="{StaticResource AuraPageIcon}" TextElement.Foreground="{DynamicResource AuraHueViolet}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <fi:FluentIcon Kind="FileRestore" Width="16" Height="16"
                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <TextBlock Text="File Recovery" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
@@ -44,7 +45,7 @@
                         IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"
                         Padding="20,10">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Magnify" Width="18" Height="18"
+                        <fi:FluentIcon Kind="Magnify" Width="18" Height="18"
                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
                         <TextBlock Text="Scan Recycle Bin" VerticalAlignment="Center" />
                     </StackPanel>
@@ -57,7 +58,7 @@
                         IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"
                         Padding="20,10">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="FileRestore" Width="18" Height="18"
+                        <fi:FluentIcon Kind="FileRestore" Width="18" Height="18"
                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
                         <TextBlock Text="Restore Selected" VerticalAlignment="Center" />
                     </StackPanel>
@@ -76,7 +77,7 @@
                 <ProgressBar Grid.Column="4" IsIndeterminate="True"
                              Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"
                              Margin="16,0,0,0" VerticalAlignment="Center"
-                             Foreground="{StaticResource AuraSuccess}" />
+                             Foreground="{DynamicResource AuraSuccess}" />
 
                 <!-- Cancel -->
                 <Button Grid.Column="5" Style="{StaticResource AuraGhostButton}"
@@ -100,7 +101,7 @@
             <Border Grid.Column="0" Style="{StaticResource AuraCard}"
                     Padding="14,8" Margin="0,0,8,0">
                 <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="DeleteRestore" Foreground="{DynamicResource AuraInfo}"
+                    <fi:FluentIcon Kind="DeleteRestore" Foreground="{DynamicResource AuraInfo}"
                                              VerticalAlignment="Center" Margin="0,0,6,0" />
                     <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding TotalItems}" FontWeight="SemiBold" FontSize="14"
                                Foreground="{DynamicResource AuraTextPrimary}" VerticalAlignment="Center" />
@@ -139,7 +140,7 @@
                   GridLinesVisibility="Horizontal"
                   HorizontalGridLinesBrush="{DynamicResource AuraBorderSubtle}"
                   RowBackground="Transparent"
-                  AlternatingRowBackground="{StaticResource AuraOverlayFaint}"
+                  AlternatingRowBackground="{DynamicResource AuraOverlayFaint}"
                   HeadersVisibility="Column">
 
             <DataGrid.Columns>
@@ -162,7 +163,7 @@
                 <!-- Type -->
                 <DataGridTextColumn Header="Type" Binding="{Binding FileType}" Width="80"
                                     IsReadOnly="True"
-                                    Foreground="{StaticResource AuraAccentTeal}" />
+                                    Foreground="{DynamicResource AuraAccentTeal}" />
 
                 <!-- Size -->
                 <DataGridTextColumn Header="Size" Binding="{Binding FormattedSize}" Width="100"
@@ -199,16 +200,16 @@
                         </Style.Triggers>
                     </Style>
                 </StackPanel.Style>
-                <materialDesign:PackIcon Kind="DeleteRestore"
+                <fi:FluentIcon Kind="DeleteRestore"
                                          Width="48" Height="48"
                                          HorizontalAlignment="Center"
                                          Foreground="{DynamicResource AuraTextMuted}"
                                          Opacity="0.5" />
-                <TextBlock Text="No recoverable files"
-                           FontSize="15" Margin="0,10,0,4"
+                <TextBlock Text="{Binding EmptyStateTitle}"
+                           FontSize="{StaticResource AuraFontSizeMD}" Margin="0,10,0,4"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource AuraTextSecondary}" />
-                <TextBlock Text="Scan the Recycle Bin to find files that can be restored"
+                <TextBlock Text="{Binding EmptyStateDetail}"
                            FontSize="12" HorizontalAlignment="Center"
                            Foreground="{DynamicResource AuraTextMuted}" />
             </StackPanel>
@@ -216,7 +217,7 @@
 
         <!-- Status Bar -->
         <Border Grid.Row="4" Margin="0,12,0,0" Padding="8,8"
-                Background="{DynamicResource AuraSurfaceLight}" CornerRadius="8">
+                Background="{DynamicResource AuraSurfaceLight}" CornerRadius="4">
             <TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusMessage}" Text="{Binding StatusMessage}"
                        AutomationProperties.LiveSetting="Polite"
                        Foreground="{DynamicResource AuraTextSecondary}"

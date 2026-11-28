@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraClean.Views.EmptyFolderFinderView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:AuraClean.Converters"
              xmlns:helpers="clr-namespace:AuraClean.Helpers">
@@ -19,11 +20,11 @@
                     helpers:AnimationHelper.AnimateOnVisible="True"
                     helpers:AnimationHelper.StaggerIndex="0">
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <materialDesign:PackIcon Kind="FolderRemove" Width="16" Height="16"
+                <Border Style="{StaticResource AuraPageIcon}" TextElement.Foreground="{DynamicResource AuraHueViolet}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <fi:FluentIcon Kind="FolderRemove" Width="16" Height="16"
                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Text="Empty Folder Finder" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
+                <TextBlock Text="Empty Folders" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
             </StackPanel>
             <TextBlock Text="Clean up empty folders left behind by uninstalled programs" Style="{StaticResource AuraPageSubtitle}" />
         </StackPanel>
@@ -46,14 +47,14 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Background="{DynamicResource AuraSurfaceLight}"
-                                    CornerRadius="8" Padding="10,6" Margin="0,0,0,4">
+                                    CornerRadius="4" Padding="10,6" Margin="0,0,0,4">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <materialDesign:PackIcon Kind="Folder" Width="16" Height="16"
+                                    <fi:FluentIcon Kind="Folder" Width="16" Height="16"
                                                              Foreground="{DynamicResource AuraTextMuted}"
                                                              VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="1" Text="{Binding}" FontSize="12"
@@ -64,7 +65,7 @@
                                             CommandParameter="{Binding}"
                                             Visibility="{Binding DataContext.IsAdvancedMode, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"
                                             Padding="4,2" MinWidth="0" MinHeight="0">
-                                        <materialDesign:PackIcon Kind="Close" Width="14" Height="14" />
+                                        <fi:FluentIcon Kind="Close" Width="14" Height="14" />
                                     </Button>
                                 </Grid>
                             </Border>
@@ -93,7 +94,7 @@
                             IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"
                             Padding="12,6" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="FolderPlus" Width="16" Height="16"
+                            <fi:FluentIcon Kind="FolderPlus" Width="16" Height="16"
                                                      VerticalAlignment="Center" />
                             <TextBlock Text="Browse" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="12" />
                         </StackPanel>
@@ -104,7 +105,7 @@
                             IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"
                             Padding="20,8">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="FolderSearch" Width="18" Height="18"
+                            <fi:FluentIcon Kind="FolderSearch" Width="18" Height="18"
                                                      VerticalAlignment="Center" />
                             <TextBlock Text="Scan for Empty Folders" Margin="8,0,0,0"
                                        VerticalAlignment="Center" FontSize="13" />
@@ -125,7 +126,7 @@
                 </Grid.ColumnDefinitions>
 
                 <DockPanel Grid.Column="0" VerticalAlignment="Center" LastChildFill="True">
-                    <materialDesign:PackIcon Kind="InformationOutline" Width="16" Height="16"
+                    <fi:FluentIcon Kind="InformationOutline" Width="16" Height="16"
                                              DockPanel.Dock="Left"
                                              Foreground="{DynamicResource AuraTextMuted}"
                                              VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -136,7 +137,7 @@
                 </DockPanel>
 
                 <TextBlock Grid.Column="1" FontSize="13" FontWeight="SemiBold"
-                           Foreground="{StaticResource AuraAccentPurple}"
+                           Foreground="{DynamicResource AuraAccentPurple}"
                            VerticalAlignment="Center" Margin="0,0,16,0"
                            Visibility="{Binding HasResults, Converter={StaticResource BoolToVis}}">
                     <Run FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding TotalFound, Mode=OneWay}" />
@@ -148,7 +149,7 @@
                         Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}"
                         Padding="8,4">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Cancel" Width="14" Height="14"
+                        <fi:FluentIcon Kind="Cancel" Width="14" Height="14"
                                                  VerticalAlignment="Center" />
                         <TextBlock Text="Cancel" Margin="4,0,0,0" FontSize="12"
                                    VerticalAlignment="Center" />
@@ -193,7 +194,7 @@
         <!-- Empty State -->
         <StackPanel Grid.Row="3" HorizontalAlignment="Center" VerticalAlignment="Center"
                     Visibility="{Binding HasResults, Converter={StaticResource InverseBoolToVis}}">
-            <materialDesign:PackIcon Kind="FolderRemove" Width="64" Height="64"
+            <fi:FluentIcon Kind="FolderRemove" Width="64" Height="64"
                                      Foreground="{DynamicResource AuraTextMuted}"
                                      HorizontalAlignment="Center" Opacity="0.5" />
             <TextBlock Text="No empty folders found yet" FontSize="14"
@@ -201,7 +202,7 @@
                        HorizontalAlignment="Center" Margin="0,12,0,0"
                        Visibility="{Binding IsScanning, Converter={StaticResource InverseBoolToVis}}" />
             <ProgressBar IsIndeterminate="True" Width="200" Margin="0,12,0,0"
-                         Foreground="{StaticResource AuraAccentTeal}"
+                         Foreground="{DynamicResource AuraAccentTeal}"
                          Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}" />
         </StackPanel>
 
@@ -225,7 +226,7 @@
                     IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"
                     Padding="20,10">
                 <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="DeleteForever" Width="18" Height="18"
+                    <fi:FluentIcon Kind="DeleteForever" Width="18" Height="18"
                                              VerticalAlignment="Center" />
                     <TextBlock Text="Delete Selected" Margin="8,0,0,0"
                                VerticalAlignment="Center" FontSize="13" />

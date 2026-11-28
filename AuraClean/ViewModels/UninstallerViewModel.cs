@@ -35,6 +35,7 @@ public partial class UninstallerViewModel : ObservableObject
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string _statusMessage = "Ready to manage installed programs.";
     [ObservableProperty] private bool _isScanning;
+    [ObservableProperty] private bool _canCancel;
     [ObservableProperty] private ObservableCollection<JunkItem> _postUninstallJunk = [];
     [ObservableProperty] private bool _hasPostUninstallResults;
     [ObservableProperty] private bool _isDryRun;
@@ -63,6 +64,8 @@ public partial class UninstallerViewModel : ObservableObject
     private InstalledProgram? _leftoverScanTarget;
     private Task? _loadTask;
     private bool _suppressSelectAllCascade;
+    /// <summary>Uninstalls that had not removed the entry yet (Steam, relaunching or cancelled waits).</summary>
+    private readonly List<InstalledProgram> _awaitingRemoval = [];
     private CancellationTokenSource? _cts;
 
     private readonly DispatcherTimer _searchDebounceTimer;
@@ -204,8 +207,31 @@ public partial class UninstallerViewModel : ObservableObject
     [RelayCommand]
     private Task LoadProgramsAsync()
     {
-        _loadTask = LoadProgramsCoreAsync();
+        // A reload clears IsBusy, which would unlock a second uninstall or cleanup mid-run.
+        if (IsBusy) return _loadTask ?? Task.CompletedTask;
+
+        _loadTask = RefreshProgramsAsync();
         return _loadTask;
+    }
+
+    private async Task RefreshProgramsAsync()
+    {
+        await LoadProgramsCoreAsync();
+
+        var removed = _awaitingRemoval
+            .Where(a => !Programs.Any(p => LeftoverOwnershipEvaluator.IsSameEntry(a, p)))
+            .ToList();
+        if (removed.Count == 0)
+            return;
+
+        _awaitingRemoval.RemoveAll(removed.Contains);
+        var names = string.Join(", ", removed.Select(p => p.DisplayName));
+        CleanupHistoryService.Record(CleanupOperationType.Uninstall, removed.Count,
+            removed.Sum(p => p.EstimatedSizeKB) * 1024, names);
+        StatusMessage = $"Uninstalled {names}.";
+
+        if (IsAdvancedMode && removed.Count == 1)
+            await ScanLeftoversForAsync(removed[0]);
     }
 
     private async Task LoadProgramsCoreAsync()
@@ -215,7 +241,7 @@ public partial class UninstallerViewModel : ObservableObject
 
         try
         {
-            var previousSelection = SelectedProgram?.RegistryKeyPath;
+            var previousSelection = SelectedProgram;
             var progress = new Progress<string>(msg => StatusMessage = msg);
             var programs = await UninstallerService.GetInstalledProgramsAsync(progress);
 
@@ -224,7 +250,8 @@ public partial class UninstallerViewModel : ObservableObject
             ApplyFilter();
 
             if (previousSelection != null)
-                SelectedProgram = Programs.FirstOrDefault(p => p.RegistryKeyPath == previousSelection);
+                SelectedProgram = Programs.FirstOrDefault(p =>
+                    LeftoverOwnershipEvaluator.IsSameEntry(previousSelection, p));
 
             StatusMessage = $"Found {Programs.Count} installed programs.";
         }
@@ -347,20 +374,28 @@ public partial class UninstallerViewModel : ObservableObject
         }
 
         IsBusy = true;
+        CanCancel = true;
+        PostUninstallJunk = [];
+        HasPostUninstallResults = false;
         int uninstalled = 0;
         var succeeded = new List<InstalledProgram>();
         var failures = new List<string>();
+        using var cts = new CancellationTokenSource();
+        _cts = cts;
 
         try
         {
             foreach (var program in checkedPrograms)
             {
+                if (cts.IsCancellationRequested) break;
+
                 StatusMessage = $"Uninstalling {program.DisplayName}...";
+                _awaitingRemoval.RemoveAll(a => LeftoverOwnershipEvaluator.IsSameEntry(a, program));
 
                 try
                 {
                     var progress = new Progress<string>(msg => StatusMessage = msg);
-                    var (success, message) = await UninstallerService.RunUninstallAsync(program, progress);
+                    var (success, message) = await UninstallerService.RunUninstallAsync(program, progress, cts.Token);
                     if (success)
                     {
                         uninstalled++;
@@ -369,6 +404,7 @@ public partial class UninstallerViewModel : ObservableObject
                     else
                     {
                         failures.Add($"{program.DisplayName}: {message}");
+                        _awaitingRemoval.Add(program);
                     }
                 }
                 catch (Exception ex)
@@ -385,17 +421,26 @@ public partial class UninstallerViewModel : ObservableObject
         finally
         {
             IsBusy = false;
+            CanCancel = false;
+            _cts = null;
         }
+
+        bool cancelled = cts.IsCancellationRequested;
+        int notStarted = checkedPrograms.Count - succeeded.Count - failures.Count;
 
         await LoadProgramsCoreAsync();
 
         StatusMessage = failures.Count == 0
             ? $"Uninstalled {uninstalled} program(s)."
-            : $"Uninstalled {uninstalled} program(s). {failures.Count} did not finish: {failures[0]}";
+            : checkedPrograms.Count == 1
+                ? failures[0]
+                : $"Uninstalled {uninstalled} program(s). {failures.Count} did not finish: {failures[0]}";
+        if (notStarted > 0)
+            StatusMessage += $" {notStarted} program(s) were not started.";
 
         // A single successful removal in Advanced mode flows straight into the leftover scan,
         // which is the point of a "deep" uninstall.
-        if (IsAdvancedMode && succeeded.Count == 1)
+        if (!cancelled && IsAdvancedMode && succeeded.Count == 1)
             await ScanLeftoversForAsync(succeeded[0]);
     }
 
@@ -408,13 +453,26 @@ public partial class UninstallerViewModel : ObservableObject
             return;
         }
 
-        if (SelectedProgram == null)
+        var target = SingleTarget();
+        if (target == null)
         {
-            StatusMessage = "Select a program to scan for leftovers.";
+            StatusMessage = "Select one program to scan for leftovers.";
             return;
         }
 
-        await ScanLeftoversForAsync(SelectedProgram);
+        await ScanLeftoversForAsync(target);
+    }
+
+    /// <summary>The one program a single-target action applies to: the checked one, else the highlighted row.</summary>
+    internal InstalledProgram? SingleTarget()
+    {
+        var checkedPrograms = FilteredPrograms.Where(p => p.IsSelected).Take(2).ToList();
+        return checkedPrograms.Count switch
+        {
+            0 => SelectedProgram,
+            1 => checkedPrograms[0],
+            _ => null
+        };
     }
 
     private async Task ScanLeftoversForAsync(InstalledProgram program)
@@ -423,6 +481,7 @@ public partial class UninstallerViewModel : ObservableObject
 
         IsScanning = true;
         IsBusy = true;
+        CanCancel = true;
         _leftoverScanTarget = program;
         StatusMessage = $"Deep scanning for {program.DisplayName} leftovers...";
         PostUninstallJunk = [];
@@ -455,6 +514,7 @@ public partial class UninstallerViewModel : ObservableObject
         {
             IsBusy = false;
             IsScanning = false;
+            CanCancel = false;
             _cts?.Dispose();
             _cts = null;
         }
@@ -615,10 +675,10 @@ public partial class UninstallerViewModel : ObservableObject
             return;
         }
 
-        var program = SelectedProgram;
+        var program = SingleTarget();
         if (program == null)
         {
-            StatusMessage = "Select a program to force uninstall.";
+            StatusMessage = "Select one program to force uninstall.";
             return;
         }
 
@@ -627,9 +687,10 @@ public partial class UninstallerViewModel : ObservableObject
 
         if (!effectiveDryRun &&
             !SafetyPromptService.ConfirmDestructiveAction(
-                $"Force uninstall {program.DisplayName}?\n\nThis deletes its install folder" +
+                $"Force uninstall {program.DisplayName}?\n\nThis skips its own uninstaller, removes its " +
+                "uninstall entry (backed up first) and moves its install folder" +
                 (string.IsNullOrWhiteSpace(program.InstallLocation) ? string.Empty : $" ({program.InstallLocation})") +
-                " and its uninstall entry without running its own uninstaller."))
+                " to the restorable leftover backup."))
         {
             StatusMessage = "Force uninstall cancelled.";
             return;
@@ -657,15 +718,20 @@ public partial class UninstallerViewModel : ObservableObject
             }
 
             var result = await ForceDeleteService.ForceUninstallAsync(
-                program, dryRun: effectiveDryRun, progress: progress);
+                program, Programs, LeftoverBackupStore.CreateDefault(),
+                dryRun: effectiveDryRun, progress: progress);
+            if (result.FilesDeleted > 0)
+                WeakReferenceMessenger.Default.Send(LeftoverBackupChangedMessage.Instance);
 
             StatusMessage = result.Message;
             removed = result.Success && !effectiveDryRun;
 
             if (removed)
             {
+                // Already recorded here; a later Refresh must not report it a second time.
+                _awaitingRemoval.RemoveAll(a => LeftoverOwnershipEvaluator.IsSameEntry(a, program));
                 CleanupHistoryService.Record(CleanupOperationType.Uninstall,
-                    result.FilesDeleted + result.RegistryKeysRemoved, program.EstimatedSizeKB * 1024,
+                    result.FilesDeleted + result.RegistryKeysRemoved, 0, // moved, not freed
                     $"Force uninstall of {program.DisplayName}");
             }
         }
@@ -684,8 +750,8 @@ public partial class UninstallerViewModel : ObservableObject
             var summary = StatusMessage;
             await LoadProgramsCoreAsync();
             await ScanLeftoversForAsync(program);
-            if (!HasPostUninstallResults)
-                StatusMessage = summary;
+            // The summary carries warnings (such as a folder that was kept), so never drop it.
+            StatusMessage = HasPostUninstallResults ? $"{summary} {StatusMessage}" : summary;
         }
     }
 }

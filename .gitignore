@@ -56,3 +56,6 @@ installer/obj/
 *.snk
 # The release scripts live in /build (the generic "build/" rule above is for build output)
 !/build/
+
+# Local code-index cache
+.codebase-memory/

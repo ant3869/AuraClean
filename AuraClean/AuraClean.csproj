@@ -35,6 +35,8 @@
 
   <ItemGroup>
     <Resource Include="Assets\icon.ico" />
+    <!-- Outfit and JetBrains Mono (SIL OFL 1.1, licenses alongside): Mission Control's type pair -->
+    <Resource Include="Assets\Fonts\*.ttf" />
   </ItemGroup>
 
   <ItemGroup>

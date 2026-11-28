@@ -11,6 +11,16 @@ public partial class FileRecoveryViewModel : ObservableObject
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string _statusMessage = "Scan the Recycle Bin to find recoverable files.";
     [ObservableProperty] private bool _hasResults;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EmptyStateTitle), nameof(EmptyStateDetail))]
+    private bool _hasScanned;
+
+    /// <summary>The empty list only means "nothing to recover" after a scan has actually finished.</summary>
+    public string EmptyStateTitle => HasScanned ? "Recycle Bin is empty" : "No scan yet";
+    public string EmptyStateDetail => HasScanned
+        ? "Deleted files will appear here"
+        : "Scan the Recycle Bin to find files that can be restored";
     [ObservableProperty] private int _totalItems;
     [ObservableProperty] private string _filterText = string.Empty;
     [ObservableProperty] private string _filterType = "All Types";
@@ -76,6 +86,7 @@ public partial class FileRecoveryViewModel : ObservableObject
 
             ApplyFilter();
             HasResults = entries.Count > 0;
+            HasScanned = true;
             StatusMessage = entries.Count > 0
                 ? $"Found {entries.Count} recoverable items in Recycle Bin."
                 : "Recycle Bin is empty. Deleted files will appear here.";

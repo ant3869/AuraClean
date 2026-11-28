@@ -25,6 +25,10 @@ public partial class DiskOptimizerViewModel : ObservableObject
 
     private async Task LoadDrivesAsync()
     {
+        // Busy while loading: the media-type query can take seconds when other scans keep WMI busy,
+        // and an idle empty list would read as "No drives detected".
+        IsBusy = true;
+        StatusMessage = "Loading drives...";
         try
         {
             var driveInfos = await DiskOptimizerService.GetDrivesAsync();
@@ -42,11 +46,16 @@ public partial class DiskOptimizerViewModel : ObservableObject
                     StatusMessage = "Ready"
                 }));
             HasResults = Drives.Count > 0;
+            StatusMessage = HasResults ? "Select drives to optimize." : "No fixed drives found.";
         }
         catch (Exception ex)
         {
             StatusMessage = "Couldn't load drive information. Please try again.";
             DiagnosticLogger.Error("DiskOptimizer", "Failed to load drives", ex);
+        }
+        finally
+        {
+            IsBusy = false;
         }
     }
 
@@ -80,6 +89,7 @@ public partial class DiskOptimizerViewModel : ObservableObject
                     drive.DriveLetter, _cts.Token);
 
                 drive.FragmentPercent = fragmentPercent;
+                drive.IsAnalyzed = true;
                 drive.Status = DiskOptimizerService.OptimizeStatus.Pending;
                 drive.StatusMessage = drive.MediaType == DiskOptimizerService.DriveMediaType.SSD
                     ? "SSD — optimization recommended"
@@ -236,7 +246,16 @@ public partial class DriveOptimizeEntry : ObservableObject
     [ObservableProperty] private long _totalBytes;
     [ObservableProperty] private long _freeBytes;
     [ObservableProperty] private string _fileSystem = string.Empty;
-    [ObservableProperty] private int _fragmentPercent;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FragmentText))]
+    private int _fragmentPercent;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FragmentText))]
+    private bool _isAnalyzed;
+
+    /// <summary>"—" until Analyze has measured the drive, so an unmeasured drive never reads as 0% fragmented.</summary>
+    public string FragmentText => IsAnalyzed ? $"{FragmentPercent}%" : "—";
     [ObservableProperty] private bool _isSelected;
     [ObservableProperty] private DiskOptimizerService.OptimizeStatus _status;
     [ObservableProperty] private string _statusMessage = string.Empty;

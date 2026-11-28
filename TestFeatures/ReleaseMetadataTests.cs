@@ -36,6 +36,8 @@ public static class ReleaseMetadataTests
         Section("Release workflow builds artifacts but publishes nothing and holds no secrets", TestWorkflow);
         Section("No signing material is committed", TestNoSecretsCommitted);
         Section("Legacy install.ps1 is guarded", TestLegacyScript);
+        Section("No card uses a one-sided accent border", TestNoSideAccentBorders);
+        Section("Theme brushes are referenced dynamically, so a runtime theme switch repaints them", TestThemeBrushesAreDynamic);
 
         Console.WriteLine($"  Release metadata: {_pass} passed, {_fail} failed");
         return (_pass, _fail);
@@ -351,6 +353,37 @@ public static class ReleaseMetadataTests
         Check(yml.Contains("workflow_dispatch"), "It can be run manually");
         Check(yml.Contains("secrets.SIGN_CERT_PFX_BASE64") && !Regex.IsMatch(yml, @"password\s*:\s*['""]?[A-Za-z0-9]{6,}"), "Signing reads secrets from GitHub secrets; no credential is inlined");
         Check(Regex.Matches(yml, @"uses:\s*\S+@v\d").Count >= 3 && !Regex.IsMatch(yml, @"uses:\s*\S+@(main|master)\b"), "Actions are pinned to major versions, not branches");
+    }
+
+    // A thick left-only border on a rounded card renders as a curved accent stripe; the owner rejected it.
+    private static void TestNoSideAccentBorders()
+    {
+        var stripe = new Regex(@"BorderThickness(""\s+Value)?=""\s*[2-9]\s*,\s*0\s*,\s*0\s*,\s*0\s*""");
+        var offenders = Directory.EnumerateFiles(Path.Combine(RepoRoot(), "AuraClean"), "*.xaml", SearchOption.AllDirectories)
+            .Where(f => stripe.IsMatch(File.ReadAllText(f)))
+            .Select(Path.GetFileName)
+            .ToList();
+        Check(offenders.Count == 0, $"No XAML file draws a left accent stripe ({string.Join(", ", offenders)})");
+    }
+
+    // A StaticResource holder keeps the brush instance it got; once a style seals and freezes that brush,
+    // the theme switch has to swap in a new one and the holder keeps showing the old theme's color.
+    private static void TestThemeBrushesAreDynamic()
+    {
+        var tokens = Read("AuraClean/Resources/DesignTokens.xaml");
+        var brushKeys = Regex.Matches(tokens, @"<(?:SolidColorBrush|LinearGradientBrush|RadialGradientBrush)[^>]*x:Key=""([^""]+)""")
+            .Select(m => m.Groups[1].Value).ToHashSet();
+        var offenders = Directory.EnumerateFiles(Path.Combine(RepoRoot(), "AuraClean"), "*.xaml", SearchOption.AllDirectories)
+            .Where(f => !f.EndsWith("DesignTokens.xaml", StringComparison.Ordinal) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"(?<!ConverterParameter=)\{StaticResource (Aura\w+)\}")
+                .Where(m => brushKeys.Contains(m.Groups[1].Value))
+                .Select(m => $"{Path.GetFileName(f)}:{m.Groups[1].Value}"))
+            .ToList();
+        Check(brushKeys.Count > 100, $"Theme brush keys were read from DesignTokens.xaml ({brushKeys.Count})");
+        Check(offenders.Count == 0, $"No XAML references a theme brush with StaticResource ({string.Join(", ", offenders.Take(5))})");
+        Check(typeof(AuraClean.Converters.HueBrushConverter).GetInterfaces().Contains(typeof(AuraClean.Helpers.IThemeAwareConverter)) &&
+              typeof(AuraClean.Converters.HealthScoreColorConverter).GetInterfaces().Contains(typeof(AuraClean.Helpers.IThemeAwareConverter)),
+            "Brush-returning converters are marked theme-aware, so their bindings refresh on a theme switch");
     }
 
     private static void TestNoSecretsCommitted()

@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraClean.Views.ThreatScannerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:vm="clr-namespace:AuraClean.ViewModels"
              xmlns:converters="clr-namespace:AuraClean.Converters"
@@ -32,8 +33,8 @@
 
             <StackPanel Grid.Column="0">
                 <StackPanel Orientation="Horizontal">
-                    <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                        <materialDesign:PackIcon Kind="ShieldSearch" Width="16" Height="16"
+                    <Border Style="{StaticResource AuraPageIcon}" TextElement.Foreground="{DynamicResource AuraHueCoral}" Margin="0,0,12,0" VerticalAlignment="Center">
+                        <fi:FluentIcon Kind="ShieldSearch" Width="16" Height="16"
                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <TextBlock Text="Threat Scanner" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
@@ -42,7 +43,7 @@
             </StackPanel>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <materialDesign:PackIcon Kind="ClockOutline" Width="14" Height="14"
+                <fi:FluentIcon Kind="ClockOutline" Width="14" Height="14"
                                          Foreground="{DynamicResource AuraTextMuted}"
                                          VerticalAlignment="Center" Margin="0,0,4,0" />
                 <TextBlock Foreground="{DynamicResource AuraTextMuted}" FontSize="11"
@@ -78,7 +79,7 @@
                                 BorderThickness="1.5" Cursor="Hand">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                    <materialDesign:PackIcon Kind="FlashOutline" Width="22" Height="22"
+                                    <fi:FluentIcon Kind="FlashOutline" Width="22" Height="22"
                                                              Foreground="{DynamicResource AuraAccentSoft}" />
                                     <TextBlock Text="Quick Scan" FontSize="14" FontWeight="Medium"
                                                Foreground="{DynamicResource AuraTextBright}"
@@ -116,7 +117,7 @@
                                 BorderThickness="1.5" Cursor="Hand">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                    <materialDesign:PackIcon Kind="ShieldSearch" Width="22" Height="22"
+                                    <fi:FluentIcon Kind="ShieldSearch" Width="22" Height="22"
                                                              Foreground="{DynamicResource AuraAccentSoft}" />
                                     <TextBlock Text="Full Scan" FontSize="14" FontWeight="Medium"
                                                Foreground="{DynamicResource AuraTextBright}"
@@ -154,7 +155,7 @@
                                 BorderThickness="1.5" Cursor="Hand">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                    <materialDesign:PackIcon Kind="FolderSearch" Width="22" Height="22"
+                                    <fi:FluentIcon Kind="FolderSearch" Width="22" Height="22"
                                                              Foreground="{DynamicResource AuraAccentSoft}" />
                                     <TextBlock Text="Custom Scan" FontSize="14" FontWeight="Medium"
                                                Foreground="{DynamicResource AuraTextBright}"
@@ -192,7 +193,7 @@
                                 BorderThickness="1.5" Cursor="Hand">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                    <materialDesign:PackIcon Kind="Web" Width="22" Height="22"
+                                    <fi:FluentIcon Kind="Web" Width="22" Height="22"
                                                              Foreground="{DynamicResource AuraAccentSoft}" />
                                     <TextBlock Text="Browser Scan" FontSize="14" FontWeight="Medium"
                                                Foreground="{DynamicResource AuraTextBright}"
@@ -254,7 +255,7 @@
                     Visibility="{Binding IsScanning, Converter={StaticResource InverseBoolToVis}}"
                     Margin="0,0,8,0">
                 <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="ShieldSearch" Margin="0,0,6,0" Width="18" Height="18" />
+                    <fi:FluentIcon Kind="ShieldSearch" Margin="0,0,6,0" Width="18" Height="18" />
                     <TextBlock Text="Scan Now" />
                 </StackPanel>
             </Button>
@@ -265,7 +266,7 @@
                     Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}"
                     Margin="0,0,8,0">
                 <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="Stop" Margin="0,0,6,0" Width="18" Height="18" />
+                    <fi:FluentIcon Kind="Stop" Margin="0,0,6,0" Width="18" Height="18" />
                     <TextBlock Text="Cancel" />
                 </StackPanel>
             </Button>
@@ -274,7 +275,7 @@
             <TextBlock Grid.Column="2" Text="{Binding StatusMessage}"
                        AutomationProperties.LiveSetting="Polite"
                        Foreground="{DynamicResource AuraTextSecondary}"
-                       FontSize="12.5"
+                       FontSize="{StaticResource AuraFontSizeBody}"
                        VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis" />
 
@@ -284,7 +285,7 @@
                     Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}"
                     Margin="0,0,8,0" Padding="8,4">
                 <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="ShieldCheck" Width="16" Height="16" Margin="0,0,4,0" />
+                    <fi:FluentIcon Kind="ShieldCheck" Width="16" Height="16" Margin="0,0,4,0" />
                     <TextBlock Text="Whitelist" FontSize="12" />
                 </StackPanel>
             </Button>
@@ -305,7 +306,7 @@
                      Value="{Binding ProgressValue}"
                      Minimum="0" Maximum="100"
                      Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}"
-                     Foreground="{StaticResource AuraDanger}"
+                     Foreground="{DynamicResource AuraDanger}"
                      Height="3" VerticalAlignment="Bottom"
                      Margin="0,0,0,-8"
                      helpers:AnimationHelper.SmoothProgress="True" />
@@ -315,11 +316,11 @@
             <!-- Clean state -->
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
                         Visibility="{Binding IsClean, Converter={StaticResource BoolToVis}}">
-                <Border Width="48" Height="48" CornerRadius="12" Margin="0,0,0,12"
+                <Border Width="48" Height="48" CornerRadius="6" Margin="0,0,0,12"
                         HorizontalAlignment="Center"
                         Background="{DynamicResource AuraOkTint}"
                         BorderBrush="{DynamicResource AuraOkLine}" BorderThickness="1">
-                    <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="24" Height="24"
+                    <fi:FluentIcon Kind="ShieldCheckOutline" Width="24" Height="24"
                                              Foreground="{DynamicResource AuraOk}"
                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
@@ -347,7 +348,7 @@
                 <ProgressBar IsIndeterminate="True"
                              Style="{StaticResource MaterialDesignCircularProgressBar}"
                              Width="60" Height="60"
-                             Foreground="{StaticResource AuraDanger}"
+                             Foreground="{DynamicResource AuraDanger}"
                              HorizontalAlignment="Center"
                              Margin="0,0,0,16" />
                 <TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusMessage}" Text="{Binding StatusMessage}"
@@ -385,7 +386,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border Background="{DynamicResource AuraSurface}"
-                                        CornerRadius="6" Padding="12,10"
+                                        CornerRadius="4" Padding="12,10"
                                         Margin="0,0,0,6">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -397,7 +398,7 @@
                                         <StackPanel Grid.Column="0">
                                             <TextBlock Text="{Binding FilePath}"
                                                        Foreground="{DynamicResource AuraTextPrimary}"
-                                                       FontSize="12.5"
+                                                       FontSize="{StaticResource AuraFontSizeBody}"
                                                        TextTrimming="CharacterEllipsis" />
                                             <TextBlock FontSize="11" Margin="0,2,0,0">
                                                 <Run Text="{Binding Reason}" Foreground="{DynamicResource AuraTextMuted}" />
@@ -420,10 +421,10 @@
                                                 CommandParameter="{Binding}"
                                                 Padding="6,3" FontSize="11">
                                             <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Kind="Delete" Width="14" Height="14"
-                                                                         Foreground="{StaticResource AuraDanger}" />
+                                                <fi:FluentIcon Kind="Delete" Width="14" Height="14"
+                                                                         Foreground="{DynamicResource AuraDanger}" />
                                                 <TextBlock Text="Remove" Margin="4,0,0,0"
-                                                           Foreground="{StaticResource AuraDanger}" />
+                                                           Foreground="{DynamicResource AuraDanger}" />
                                             </StackPanel>
                                         </Button>
                                     </Grid>
@@ -456,7 +457,7 @@
                 <StackPanel>
                     <!-- Threat summary bar -->
                     <Border Background="{DynamicResource AuraSurface}"
-                            CornerRadius="8" Padding="16,12" Margin="0,0,0,12">
+                            CornerRadius="4" Padding="16,12" Margin="0,0,0,12">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -468,12 +469,12 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0" Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="ShieldAlert" Width="24" Height="24"
-                                                         Foreground="{StaticResource AuraDanger}"
+                                <fi:FluentIcon Kind="ShieldAlert" Width="24" Height="24"
+                                                         Foreground="{DynamicResource AuraDanger}"
                                                          VerticalAlignment="Center" />
                                 <TextBlock VerticalAlignment="Center" Margin="10,0,0,0"
-                                           Foreground="{DynamicResource AuraTextSecondary}" FontSize="15">
-                                    <Run FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding TotalThreats, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource AuraDanger}" />
+                                           Foreground="{DynamicResource AuraTextSecondary}" FontSize="{StaticResource AuraFontSizeMD}">
+                                    <Run FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding TotalThreats, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource AuraDanger}" />
                                     <Run Text=" threat(s) found" FontWeight="Normal" />
                                 </TextBlock>
                             </StackPanel>
@@ -532,10 +533,11 @@
                     <ItemsControl ItemsSource="{Binding Categories}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Style="{StaticResource AuraDataCard}" CornerRadius="8"
+                                <Border Style="{StaticResource AuraDataCard}" CornerRadius="4"
                                         Margin="0,0,0,8" Padding="0">
                                     <Expander IsExpanded="{Binding IsExpanded}"
                                               Style="{StaticResource AuraGroupExpander}"
+                                              Tag="{Binding Name}"
                                               AutomationProperties.Name="{Binding Name}">
                                         <Expander.Header>
                                             <Grid>
@@ -600,13 +602,13 @@
                                                                      VerticalAlignment="Center">
                                                                 <Ellipse.Style>
                                                                     <Style TargetType="Ellipse">
-                                                                        <Setter Property="Fill" Value="{StaticResource AuraSuccess}" />
+                                                                        <Setter Property="Fill" Value="{DynamicResource AuraSuccess}" />
                                                                         <Style.Triggers>
                                                                             <DataTrigger Binding="{Binding ThreatLevel}" Value="Medium">
-                                                                                <Setter Property="Fill" Value="{StaticResource AuraAmber}" />
+                                                                                <Setter Property="Fill" Value="{DynamicResource AuraAmber}" />
                                                                             </DataTrigger>
                                                                             <DataTrigger Binding="{Binding ThreatLevel}" Value="High">
-                                                                                <Setter Property="Fill" Value="{StaticResource AuraDanger}" />
+                                                                                <Setter Property="Fill" Value="{DynamicResource AuraDanger}" />
                                                                             </DataTrigger>
                                                                             <DataTrigger Binding="{Binding ThreatLevel}" Value="Critical">
                                                                                 <Setter Property="Fill" Value="{DynamicResource AuraErr}" />
@@ -618,7 +620,7 @@
 
                                                             <!-- Threat info -->
                                                             <StackPanel Grid.Column="2" Margin="0,0,8,0">
-                                                                <TextBlock FontSize="12.5"
+                                                                <TextBlock FontSize="{StaticResource AuraFontSizeBody}"
                                                                            Foreground="{DynamicResource AuraTextPrimary}"
                                                                            TextTrimming="CharacterEllipsis">
                                                                     <Run Text="{Binding Name, Mode=OneWay}" FontWeight="Medium" />
@@ -639,9 +641,9 @@
                                                                            Opacity="0.7"
                                                                            Margin="0,1,0,0" />
                                                                 <TextBlock Text="{Binding RemediationNote}"
-                                                                           FontSize="10.5"
+                                                                           FontSize="{StaticResource AuraFontSizeCaption}"
                                                                            FontStyle="Italic"
-                                                                           Foreground="{StaticResource AuraAmber}"
+                                                                           Foreground="{DynamicResource AuraAmber}"
                                                                            TextWrapping="Wrap"
                                                                            Margin="0,2,0,0">
                                                                     <TextBlock.Style>
@@ -725,10 +727,10 @@
                     </Style>
                 </StackPanel.Style>
 
-                <Border Width="48" Height="48" CornerRadius="12" Margin="0,0,0,12"
+                <Border Width="48" Height="48" CornerRadius="6" Margin="0,0,0,12"
                         HorizontalAlignment="Center"
                         Background="{DynamicResource AuraBgElev}">
-                    <materialDesign:PackIcon Kind="ShieldSearch" Width="24" Height="24"
+                    <fi:FluentIcon Kind="ShieldSearch" Width="24" Height="24"
                                              Foreground="{DynamicResource AuraTextMuted}" Opacity="0.6"
                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
@@ -746,7 +748,7 @@
         <!-- ═══ FOOTER ACTION BAR ═══ -->
         <Border Grid.Row="4"
                 Background="{DynamicResource AuraSurface}"
-                CornerRadius="8"
+                CornerRadius="4"
                 Padding="16,10"
                 Margin="0,12,0,0">
             <Border.Style>
@@ -778,7 +780,7 @@
                 <TextBlock Grid.Column="0"
                            Text="{Binding ActionStatusMessage}"
                            Foreground="{DynamicResource AuraTextSecondary}"
-                           FontSize="12.5"
+                           FontSize="{StaticResource AuraFontSizeBody}"
                            VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis" />
 
@@ -787,7 +789,7 @@
                         Command="{Binding WhitelistSelectedCommand}"
                         Padding="10,5" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="ShieldCheck" Width="16" Height="16"
+                        <fi:FluentIcon Kind="ShieldCheck" Width="16" Height="16"
                                                  Margin="0,0,6,0" />
                         <TextBlock Text="Whitelist" FontSize="12" />
                     </StackPanel>
@@ -798,7 +800,7 @@
                         Command="{Binding QuarantineSelectedCommand}"
                         Padding="10,5" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="ShieldLock" Width="16" Height="16"
+                        <fi:FluentIcon Kind="ShieldLock" Width="16" Height="16"
                                                  Margin="0,0,6,0" />
                         <TextBlock Text="Quarantine" FontSize="12" />
                     </StackPanel>
@@ -809,7 +811,7 @@
                         Command="{Binding QuarantineAllCommand}"
                         Padding="10,5" Margin="0,0,12,0">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="ShieldLock" Width="16" Height="16"
+                        <fi:FluentIcon Kind="ShieldLock" Width="16" Height="16"
                                                  Margin="0,0,6,0" />
                         <TextBlock Text="Quarantine All" FontSize="12" />
                     </StackPanel>
@@ -826,7 +828,7 @@
                         Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}"
                         Padding="10,5" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="DeleteForever" Width="16" Height="16"
+                        <fi:FluentIcon Kind="DeleteForever" Width="16" Height="16"
                                                  Margin="0,0,6,0" />
                         <TextBlock Text="Delete" FontSize="12" />
                     </StackPanel>
@@ -838,7 +840,7 @@
                         Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}"
                         Padding="10,5">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="DeleteForever" Width="16" Height="16"
+                        <fi:FluentIcon Kind="DeleteForever" Width="16" Height="16"
                                                  Margin="0,0,6,0" />
                         <TextBlock Text="Delete All" FontSize="12" />
                     </StackPanel>

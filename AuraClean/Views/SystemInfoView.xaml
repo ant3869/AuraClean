@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraClean.Views.SystemInfoView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:AuraClean.Converters"
              xmlns:helpers="clr-namespace:AuraClean.Helpers">
@@ -47,11 +48,11 @@
               helpers:AnimationHelper.StaggerIndex="0">
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
-                    <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                        <materialDesign:PackIcon Kind="InformationOutline" Width="16" Height="16"
+                    <Border Style="{StaticResource AuraPageIcon}" TextElement.Foreground="{DynamicResource AuraHueCoral}" Margin="0,0,12,0" VerticalAlignment="Center">
+                        <fi:FluentIcon Kind="InformationOutline" Width="16" Height="16"
                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <TextBlock Text="System Information" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
+                    <TextBlock Text="System Info" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
                 </StackPanel>
                 <TextBlock Text="Your hardware at a glance — specs, performance scores, and system details" Style="{StaticResource AuraPageSubtitle}" />
             </StackPanel>
@@ -61,7 +62,7 @@
                         Command="{Binding CopyToClipboardCommand}"
                         Padding="16,8" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="ContentCopy" Width="16" Height="16"
+                        <fi:FluentIcon Kind="ContentCopy" Width="16" Height="16"
                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
                         <TextBlock Text="Copy All" VerticalAlignment="Center" FontSize="13" />
                     </StackPanel>
@@ -71,7 +72,7 @@
                         IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"
                         Padding="16,8">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Refresh" Width="16" Height="16"
+                        <fi:FluentIcon Kind="Refresh" Width="16" Height="16"
                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
                         <TextBlock Text="Refresh" VerticalAlignment="Center" FontSize="13" />
                     </StackPanel>
@@ -87,7 +88,7 @@
                     VerticalAlignment="Center" HorizontalAlignment="Center">
             <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}"
                          IsIndeterminate="True" Width="48" Height="48"
-                         Foreground="{StaticResource AuraAccentTeal}" />
+                         Foreground="{DynamicResource AuraAccentTeal}" />
             <TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusMessage}" Text="{Binding StatusMessage}"
                        AutomationProperties.LiveSetting="Polite"
                        Foreground="{DynamicResource AuraTextSecondary}" FontSize="13"
@@ -106,7 +107,7 @@
                 <!-- ═══════════════════════════════════════════ -->
                 <!--          OVERALL SCORE HERO CARD            -->
                 <!-- ═══════════════════════════════════════════ -->
-                <Border CornerRadius="12" Padding="28,24" Margin="0,0,0,20"
+                <Border CornerRadius="6" Padding="28,24" Margin="0,0,0,20"
                         BorderThickness="1" BorderBrush="{DynamicResource AuraBorderSubtle}">
                     <Border.Background>
                         <StaticResource ResourceKey="AuraGradientScoreCard" />
@@ -123,7 +124,7 @@
                         <Grid Grid.Column="0" Width="140" Height="140">
                             <!-- Background ring -->
                             <Ellipse Width="140" Height="140" StrokeThickness="6"
-                                     Stroke="{StaticResource AuraTrackBg}" Fill="Transparent" />
+                                     Stroke="{DynamicResource AuraTrackBg}" Fill="Transparent" />
                             <!-- Score ring (using accent color) -->
                             <Ellipse Width="140" Height="140" StrokeThickness="6"
                                      Stroke="{Binding OverallColor, Converter={StaticResource HexToBrush}}"
@@ -222,11 +223,11 @@
                             <Grid Grid.Row="0" Margin="0,0,0,10">
                                 <StackPanel Orientation="Horizontal">
                                     <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0">
-                                        <materialDesign:PackIcon Kind="Cpu64Bit" Width="16" Height="16"
+                                        <fi:FluentIcon Kind="Cpu64Bit" Width="16" Height="16"
                                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Processor" FontSize="15" FontWeight="SemiBold"
+                                        <TextBlock Text="Processor" FontSize="{StaticResource AuraFontSizeMD}" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource AuraTextBright}" />
                                         <TextBlock Text="{Binding CpuSummary}" FontSize="11"
                                                    Foreground="{DynamicResource AuraTextSecondary}"
@@ -279,11 +280,11 @@
                             <Grid Grid.Row="0" Margin="0,0,0,10">
                                 <StackPanel Orientation="Horizontal">
                                     <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0">
-                                        <materialDesign:PackIcon Kind="Memory" Width="16" Height="16"
+                                        <fi:FluentIcon Kind="Memory" Width="16" Height="16"
                                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Memory" FontSize="15" FontWeight="SemiBold"
+                                        <TextBlock Text="Memory" FontSize="{StaticResource AuraFontSizeMD}" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource AuraTextBright}" />
                                         <TextBlock Text="{Binding MemorySummary}" FontSize="11"
                                                    Foreground="{DynamicResource AuraTextSecondary}"
@@ -336,11 +337,11 @@
                             <Grid Grid.Row="0" Margin="0,0,0,10">
                                 <StackPanel Orientation="Horizontal">
                                     <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0">
-                                        <materialDesign:PackIcon Kind="Gpu" Width="16" Height="16"
+                                        <fi:FluentIcon Kind="Gpu" Width="16" Height="16"
                                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Graphics" FontSize="15" FontWeight="SemiBold"
+                                        <TextBlock Text="Graphics" FontSize="{StaticResource AuraFontSizeMD}" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource AuraTextBright}" />
                                         <TextBlock Text="{Binding GpuSummary}" FontSize="11"
                                                    Foreground="{DynamicResource AuraTextSecondary}"
@@ -393,11 +394,11 @@
                             <Grid Grid.Row="0" Margin="0,0,0,10">
                                 <StackPanel Orientation="Horizontal">
                                     <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0">
-                                        <materialDesign:PackIcon Kind="Harddisk" Width="16" Height="16"
+                                        <fi:FluentIcon Kind="Harddisk" Width="16" Height="16"
                                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Storage" FontSize="15" FontWeight="SemiBold"
+                                        <TextBlock Text="Storage" FontSize="{StaticResource AuraFontSizeMD}" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource AuraTextBright}" />
                                         <TextBlock Text="{Binding StorageSummary}" FontSize="11"
                                                    Foreground="{DynamicResource AuraTextSecondary}"
@@ -450,12 +451,12 @@
                         </Grid.ColumnDefinitions>
 
                         <Border Style="{StaticResource AuraPageIcon}">
-                                        <materialDesign:PackIcon Kind="MicrosoftWindows" Width="16" Height="16"
+                                        <fi:FluentIcon Kind="MicrosoftWindows" Width="16" Height="16"
                                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
 
                         <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                            <TextBlock Text="System &amp; OS" FontSize="15" FontWeight="SemiBold"
+                            <TextBlock Text="System &amp; OS" FontSize="{StaticResource AuraFontSizeMD}" FontWeight="SemiBold"
                                        Foreground="{DynamicResource AuraTextBright}" />
                             <TextBlock Text="{Binding SystemSummary}" FontSize="11"
                                        Foreground="{DynamicResource AuraTextSecondary}"
@@ -490,9 +491,9 @@
                 <!-- Filter Bar -->
                 <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="16" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="200" />
                     </Grid.ColumnDefinitions>
 
                     <!-- Category Tabs -->
@@ -552,7 +553,7 @@
 
                 <!-- Info Grid -->
                 <Border Style="{StaticResource AuraDataCard}"
-                        CornerRadius="12" Margin="0,0,0,8">
+                        CornerRadius="6" Margin="0,0,0,8">
                     <ListView ItemsSource="{Binding FilteredEntries}"
                               Background="Transparent"
                               BorderThickness="0"
@@ -566,14 +567,14 @@
                                                 BorderThickness="0,0,0,1"
                                                 BorderBrush="{DynamicResource AuraBorderSubtle}">
                                             <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Width="18" Height="18"
+                                                <fi:FluentIcon Width="18" Height="18"
                                                                          VerticalAlignment="Center"
                                                                          Margin="0,0,8,0"
-                                                                         Foreground="{StaticResource AuraAccentPurple}"
+                                                                         Foreground="{DynamicResource AuraAccentPurple}"
                                                                          Kind="FolderOutline" />
                                                 <TextBlock Text="{Binding Name}"
                                                            FontSize="14" FontWeight="SemiBold"
-                                                           Foreground="{StaticResource AuraAccentPurple}" />
+                                                           Foreground="{DynamicResource AuraAccentPurple}" />
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>
@@ -595,12 +596,13 @@
                                                              Margin="0,0,10,0" />
 
                                     <TextBlock Grid.Column="1" Text="{Binding Label}"
+                                               TextWrapping="Wrap" Margin="0,0,10,0"
                                                Foreground="{DynamicResource AuraTextSecondary}"
-                                               FontSize="12.5" VerticalAlignment="Center" />
+                                               FontSize="{StaticResource AuraFontSizeBody}" VerticalAlignment="Center" />
 
                                     <TextBlock Grid.Column="2" Text="{Binding Value}"
                                                Foreground="{DynamicResource AuraTextPrimary}"
-                                               FontSize="12.5" FontWeight="SemiBold"
+                                               FontSize="{StaticResource AuraFontSizeBody}" FontWeight="SemiBold"
                                                VerticalAlignment="Center"
                                                TextWrapping="Wrap" />
                                 </Grid>

@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraClean.Views.FileShredderView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:AuraClean.Converters"
              xmlns:helpers="clr-namespace:AuraClean.Helpers"
@@ -20,8 +21,8 @@
         <!-- Title -->
         <StackPanel Grid.Row="0" Margin="0,0,0,24">
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <materialDesign:PackIcon Kind="ShieldLock" Width="16" Height="16"
+                <Border Style="{StaticResource AuraPageIcon}" TextElement.Foreground="{DynamicResource AuraHueViolet}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <fi:FluentIcon Kind="ShieldLock" Width="16" Height="16"
                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <TextBlock Text="File Shredder" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
@@ -39,7 +40,7 @@
 
             <!-- File List -->
             <Border x:Name="DropZoneBorder" Grid.Column="0" Style="{StaticResource AuraDataCard}"
-                    CornerRadius="12"
+                    CornerRadius="6"
                     BorderThickness="1.5"
                     BorderBrush="Transparent"
                     Focusable="True"
@@ -116,7 +117,7 @@
                                               AutomationProperties.Name="{Binding FileName, StringFormat='Select {0}'}"
                                               VerticalAlignment="Center" Margin="0,0,8,0" />
 
-                                    <materialDesign:PackIcon Grid.Column="1" Kind="FileDocument" Width="20" Height="20"
+                                    <fi:FluentIcon Grid.Column="1" Kind="FileDocument" Width="20" Height="20"
                                                              Foreground="{DynamicResource AuraTextSecondary}"
                                                              VerticalAlignment="Center" Margin="0,0,12,0" />
 
@@ -130,17 +131,18 @@
                                     </StackPanel>
 
                                     <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Grid.Column="3" Text="{Binding FormattedSize}"
-                                               Foreground="{StaticResource AuraAccentTeal}"
+                                               Foreground="{DynamicResource AuraAccentTeal}"
                                                FontWeight="SemiBold" FontSize="13"
                                                VerticalAlignment="Center" Margin="12,0" />
 
                                     <Button Grid.Column="4"
                                             Style="{StaticResource AuraGhostButton}"
-                                            Content="{materialDesign:PackIcon Kind=Close}"
-                                            Padding="4" Foreground="{StaticResource AuraDanger}"
+                                                                                        Padding="4" Foreground="{DynamicResource AuraDanger}"
                                             Command="{Binding DataContext.RemoveFileCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
                                             CommandParameter="{Binding}"
-                                            ToolTip="Remove from list" />
+                                            ToolTip="Remove from list">
+                                            <fi:FluentIcon Kind="Close" Width="14" />
+                                        </Button>
                                 </Grid>
                             </DataTemplate>
                         </ListView.ItemTemplate>
@@ -160,7 +162,7 @@
                                 </Style.Triggers>
                             </Style>
                         </StackPanel.Style>
-                        <materialDesign:PackIcon Kind="ShieldLockOutline" Width="48" Height="48"
+                        <fi:FluentIcon Kind="ShieldLockOutline" Width="48" Height="48"
                                                  Foreground="{DynamicResource AuraTextMuted}"
                                                  Opacity="0.5"
                                                  HorizontalAlignment="Center" />
@@ -176,15 +178,15 @@
 
                     <!-- Drop Overlay (shown during drag-over) -->
                     <Border x:Name="DropOverlay" Grid.Row="0" Grid.RowSpan="3"
-                            Background="{DynamicResource AuraErrBannerBackground}" CornerRadius="12"
+                            Background="{DynamicResource AuraErrBannerBackground}" CornerRadius="6"
                             Visibility="Collapsed" IsHitTestVisible="False">
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <materialDesign:PackIcon Kind="FileDownloadOutline" Width="40" Height="40"
-                                                     Foreground="{StaticResource AuraWarning}"
+                            <fi:FluentIcon Kind="FileDownloadOutline" Width="40" Height="40"
+                                                     Foreground="{DynamicResource AuraWarning}"
                                                      Opacity="0.8"
                                                      HorizontalAlignment="Center" />
                             <TextBlock x:Name="DropHintText" Text="Drop files to add"
-                                       Foreground="{StaticResource AuraWarning}"
+                                       Foreground="{DynamicResource AuraWarning}"
                                        FontSize="16" FontWeight="SemiBold"
                                        HorizontalAlignment="Center"
                                        Margin="0,8,0,0" />
@@ -197,7 +199,7 @@
                         <StackPanel>
                             <ProgressBar Minimum="0" Maximum="{Binding ProgressTotal}"
                                          Value="{Binding ProgressCurrent}"
-                                         Foreground="{StaticResource AuraWarning}"
+                                         Foreground="{DynamicResource AuraWarning}"
                                          Height="4"
                                          helpers:AnimationHelper.SmoothProgress="True" />
                             <Grid Margin="0,6,0,0">
@@ -225,7 +227,7 @@
                         Visibility="{Binding IsNormalMode, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                            <materialDesign:PackIcon Kind="AlertOutline" Width="16" Height="16"
+                            <fi:FluentIcon Kind="AlertOutline" Width="16" Height="16"
                                                      Foreground="{DynamicResource AuraWarn}"
                                                      VerticalAlignment="Center" Margin="0,0,8,0" />
                             <TextBlock Text="Shredding needs Advanced mode"
@@ -241,7 +243,7 @@
                                 Command="{Binding EnableAdvancedModeCommand}"
                                 HorizontalAlignment="Left" Margin="0,10,0,0" Padding="12,6">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="Tune" Width="16" Height="16"
+                                <fi:FluentIcon Kind="Tune" Width="16" Height="16"
                                                          VerticalAlignment="Center" Margin="0,0,6,0" />
                                 <TextBlock Text="Switch to Advanced mode" VerticalAlignment="Center" />
                             </StackPanel>
@@ -251,7 +253,7 @@
 
                 <!-- Algorithm Selection -->
                 <Border Style="{StaticResource AuraCard}"
-                        CornerRadius="12" Margin="0,0,0,16"
+                        CornerRadius="6" Margin="0,0,0,16"
                         Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <TextBlock Text="Shred Algorithm" FontSize="16" FontWeight="SemiBold"
@@ -269,7 +271,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate TargetType="ListBoxItem">
-                                                <Border x:Name="Bd" CornerRadius="8" Padding="12,10"
+                                                <Border x:Name="Bd" CornerRadius="4" Padding="12,10"
                                                         Background="Transparent"
                                                         BorderBrush="{DynamicResource AuraBorderSubtle}"
                                                         BorderThickness="1" Cursor="Hand">
@@ -293,20 +295,20 @@
                                                         </StackPanel>
                                                         <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Grid.Column="2"
                                                                    Text="{Binding Passes, StringFormat={}{0}×}"
-                                                                   Foreground="{StaticResource AuraAccentPurple}"
+                                                                   Foreground="{DynamicResource AuraAccentPurple}"
                                                                    FontWeight="SemiBold" FontSize="14"
                                                                    VerticalAlignment="Center" />
                                                     </Grid>
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsSelected" Value="True">
-                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AuraAccentPurple}" />
-                                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource AuraAccentPurpleSemi}" />
-                                                        <Setter TargetName="Dot" Property="Fill" Value="{StaticResource AuraAccentPurple}" />
-                                                        <Setter TargetName="Dot" Property="Stroke" Value="{StaticResource AuraAccentPurple}" />
+                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AuraAccentPurple}" />
+                                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AuraAccentPurpleSemi}" />
+                                                        <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource AuraAccentPurple}" />
+                                                        <Setter TargetName="Dot" Property="Stroke" Value="{DynamicResource AuraAccentPurple}" />
                                                     </Trigger>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource AuraOverlaySubtle}" />
+                                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AuraOverlaySubtle}" />
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -326,7 +328,7 @@
                         HorizontalAlignment="Stretch"
                         Padding="0,16" Margin="0,0,0,16">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="ShieldLock" Width="20" Height="20"
+                        <fi:FluentIcon Kind="ShieldLock" Width="20" Height="20"
                                                  VerticalAlignment="Center" Margin="0,0,8,0" />
                         <TextBlock Text="{Binding SmartShredLabel}" FontSize="14" FontWeight="SemiBold"
                                    VerticalAlignment="Center" />
@@ -335,7 +337,7 @@
 
                 <!-- Results Card -->
                 <Border Style="{StaticResource AuraCard}"
-                        CornerRadius="12"
+                        CornerRadius="6"
                         Visibility="{Binding HasResults, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <TextBlock Text="Shred Results" FontSize="16" FontWeight="SemiBold"
@@ -344,17 +346,17 @@
                         <Grid Margin="0,4">
                             <TextBlock Text="Files Shredded" Foreground="{DynamicResource AuraTextSecondary}" />
                             <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding LastShredded}" HorizontalAlignment="Right"
-                                       Foreground="{StaticResource AuraSuccess}" FontWeight="SemiBold" />
+                                       Foreground="{DynamicResource AuraSuccess}" FontWeight="SemiBold" />
                         </Grid>
                         <Grid Margin="0,4">
                             <TextBlock Text="Failed" Foreground="{DynamicResource AuraTextSecondary}" />
                             <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding LastFailed}" HorizontalAlignment="Right"
-                                       Foreground="{StaticResource AuraDanger}" FontWeight="SemiBold" />
+                                       Foreground="{DynamicResource AuraDanger}" FontWeight="SemiBold" />
                         </Grid>
                         <Grid Margin="0,4">
                             <TextBlock Text="Data Overwritten" Foreground="{DynamicResource AuraTextSecondary}" />
                             <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding FormattedBytesOverwritten}" HorizontalAlignment="Right"
-                                       Foreground="{StaticResource AuraAccentPurple}" FontWeight="SemiBold" />
+                                       Foreground="{DynamicResource AuraAccentPurple}" FontWeight="SemiBold" />
                         </Grid>
                     </StackPanel>
                 </Border>

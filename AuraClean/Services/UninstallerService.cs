@@ -17,6 +17,10 @@ public static class UninstallerService
     private const int MsiSuccessRebootInitiated = 1641;
     private const int MsiSuccessRebootRequired = 3010;
     private const int ErrorCancelled = 1223;
+    private const int MsiUnknownProduct = 1605;
+    private const int ErrorFileNotFound = 2;
+    private const int ErrorPathNotFound = 3;
+    private const string ForceUninstallHint = "Use Force Uninstall (Advanced mode) to remove the entry.";
 
     /// <summary>
     /// Registry paths containing the Uninstall entries for installed programs.
@@ -106,39 +110,53 @@ public static class UninstallerService
                 }
             }
 
-            // Deduplicate by DisplayName (same app can appear in multiple registry views)
-            return programs
-                .GroupBy(p => p.DisplayName, StringComparer.OrdinalIgnoreCase)
-                .Select(g => g.First())
-                .OrderBy(p => p.DisplayName, StringComparer.OrdinalIgnoreCase)
-                .ToList();
+            return Deduplicate(programs);
         }, ct);
     }
+
+    /// <summary>
+    /// The same app can appear in several registry views. Different versions stay separate,
+    /// and the copy that can actually be uninstalled wins.
+    /// </summary>
+    internal static List<InstalledProgram> Deduplicate(IEnumerable<InstalledProgram> programs) =>
+        programs
+            .GroupBy(p => (Name: p.DisplayName.ToUpperInvariant(), p.DisplayVersion))
+            .Select(g => g.OrderBy(p => string.IsNullOrWhiteSpace(p.UninstallString)).First())
+            .OrderBy(p => p.DisplayName, StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
     /// <summary>
     /// Triggers the standard Windows uninstaller for the given program.
     /// Returns true if the uninstaller process exited successfully.
     /// </summary>
     public static async Task<(bool Success, string Message)> RunUninstallAsync(
-        InstalledProgram program, IProgress<string>? progress = null)
+        InstalledProgram program, IProgress<string>? progress = null, CancellationToken ct = default)
     {
         var uninstallCmd = !string.IsNullOrWhiteSpace(program.QuietUninstallString)
             ? program.QuietUninstallString
             : program.UninstallString;
 
         if (string.IsNullOrWhiteSpace(uninstallCmd))
-            return (false, "No uninstall command found for this program.");
+            return (false, $"No uninstall command found for this program. {ForceUninstallHint}");
 
         progress?.Report($"Running uninstaller for {program.DisplayName}...");
 
         try
         {
+            // steam.exe stays running as the Steam client: waiting on it hangs, and its exit
+            // code says nothing about the game. Hand over the link and let the user finish there.
+            if (ExtractSteamUninstallUrl(uninstallCmd) is { } steamUrl)
+            {
+                ShellHelper.OpenUri(steamUrl);
+                return (false, "Handed to Steam. Finish the uninstall there, then press Refresh.");
+            }
+
             // Parse the uninstall command into executable + arguments
             var (fileName, arguments) = ParseUninstallString(uninstallCmd, program.IsWindowsInstaller);
 
             var psi = new ProcessStartInfo
             {
-                FileName = fileName,
+                FileName = Environment.ExpandEnvironmentVariables(fileName),
                 Arguments = arguments,
                 UseShellExecute = true,
                 Verb = "runas"
@@ -148,7 +166,13 @@ public static class UninstallerService
             if (process == null)
                 return (false, "Failed to start the uninstaller process.");
 
-            await process.WaitForExitAsync();
+            // Cancelling only stops the wait: killing an uninstaller midway can corrupt the install.
+            await process.WaitForExitAsync(ct);
+
+            // Some uninstallers (NSIS) relaunch themselves and exit 0 before removing anything.
+            if (process.ExitCode == 0 && IsStillRegistered(program))
+                return (false, "The uninstaller closed but the program is still listed. " +
+                               "If its window is still open, finish there, then press Refresh.");
 
             return process.ExitCode switch
             {
@@ -156,6 +180,7 @@ public static class UninstallerService
                 MsiSuccessRebootInitiated or MsiSuccessRebootRequired =>
                     (true, $"{program.DisplayName} uninstalled. Restart Windows to finish removal."),
                 MsiUserCancelled => (false, $"Uninstall of {program.DisplayName} was cancelled."),
+                MsiUnknownProduct => (false, $"Windows Installer says it is not installed. {ForceUninstallHint}"),
                 _ => (false, $"Uninstaller exited with code {process.ExitCode}. " +
                              "The program may have been partially removed.")
             };
@@ -164,10 +189,45 @@ public static class UninstallerService
         {
             return (false, "The elevation prompt was declined.");
         }
+        catch (System.ComponentModel.Win32Exception ex)
+            when (ex.NativeErrorCode is ErrorFileNotFound or ErrorPathNotFound)
+        {
+            return (false, $"Its uninstaller is missing. {ForceUninstallHint}");
+        }
+        catch (OperationCanceledException)
+        {
+            return (false, "Stopped waiting. The uninstaller may still be running; press Refresh once it finishes.");
+        }
         catch (Exception ex)
         {
             return (false, $"Error running uninstaller: {ex.Message}");
         }
+    }
+
+    /// <summary>True while the program's Uninstall registry entry exists (or cannot be checked).</summary>
+    internal static bool IsStillRegistered(InstalledProgram program)
+    {
+        if (string.IsNullOrWhiteSpace(program.RegistryKeyPath))
+            return false;
+
+        try
+        {
+            using var baseKey = RegistryKey.OpenBaseKey(program.RegistryHive, program.RegistryView);
+            using var key = baseKey.OpenSubKey(program.RegistryKeyPath);
+            return key != null;
+        }
+        catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+        {
+            DiagnosticLogger.Warn("UninstallerService", $"Could not verify removal of {program.DisplayName}", ex);
+            return true;
+        }
+    }
+
+    /// <summary>The steam://uninstall/&lt;appid&gt; link in an uninstall command, or null.</summary>
+    internal static string? ExtractSteamUninstallUrl(string uninstallCommand)
+    {
+        var match = Regex.Match(uninstallCommand, @"steam://uninstall/\d+", RegexOptions.IgnoreCase);
+        return match.Success ? match.Value : null;
     }
 
     /// <summary>
@@ -266,7 +326,8 @@ public static class UninstallerService
             TryAddInstallLocationRemnant(program, results);
 
             // Startup folder entries whose names match the product terms.
-            ScanStartupFolder(program, searchTerms, results);
+            ScanStartupFolder(program,
+                BuildIdentitySearchTerms(program.DisplayName, program.Publisher), results);
 
             return results;
         }, ct);
@@ -413,7 +474,7 @@ public static class UninstallerService
         }
 
         // Also match .lnk targets pointing back at the install location.
-        var installDir = PathSafety.Normalize(program.InstallLocation);
+        var installDir = LeftoverOwnershipEvaluator.UsableInstallLocation(program);
         if (installDir != null)
         {
             foreach (var startupPath in startupPaths.Where(p => !string.IsNullOrEmpty(p) && Directory.Exists(p)))
@@ -495,32 +556,21 @@ public static class UninstallerService
     }
 
     /// <summary>
-    /// True when any search term covers the name verbatim (normalized) or when any
-    /// ≥4-letter segment of the terms appears as a substring of the normalized name
-    /// (mirrors <see cref="RegistryScannerService.IsTraceValueMatch"/>).
+    /// True when the name is a search term, contains the whole product name, or has a
+    /// separate word equal to a term. A single word never matches inside a longer one.
     /// </summary>
     internal static bool MatchesAnySearchTerm(string name, HashSet<string> searchTerms)
     {
         var normalized = NormalizeSearchTerm(name);
-        if (string.IsNullOrEmpty(normalized))
+        if (string.IsNullOrEmpty(normalized) || searchTerms.Count == 0)
             return false;
 
-        if (searchTerms.Contains(normalized))
-            return true;
+        // The other terms are words of the product name, so the longest one is the whole name.
+        var fullName = searchTerms.MaxBy(t => t.Length)!;
 
-        foreach (var term in searchTerms)
-        {
-            foreach (var segment in SplitSearchWords(term))
-            {
-                var normalizedSegment = NormalizeSearchTerm(segment);
-                if (normalizedSegment.Length >= 4 &&
-                    normalizedSegment.Any(char.IsLetter) &&
-                    normalized.Contains(normalizedSegment, StringComparison.OrdinalIgnoreCase))
-                    return true;
-            }
-        }
-
-        return false;
+        return searchTerms.Contains(normalized) ||
+               normalized.Contains(fullName, StringComparison.OrdinalIgnoreCase) ||
+               SplitForTrace(name).Any(searchTerms.Contains);
     }
 
     internal static HashSet<string> BuildRemnantDirectorySearchTerms(
@@ -542,6 +592,30 @@ public static class UninstallerService
             var term = NormalizeSearchTerm(word);
             if (IsSpecificSearchTerm(term, minimumLength: 5) && !publisherTerms.Contains(term))
                 terms.Add(term);
+        }
+
+        return terms;
+    }
+
+    /// <summary>
+    /// Stricter terms for matches nothing else vets (registry entries, startup files): a word
+    /// stands for the product only when it is the single distinctive one ("Chrome" in "Google
+    /// Chrome"). One of several ("Black" in "Black Myth") names unrelated products too.
+    /// </summary>
+    internal static HashSet<string> BuildIdentitySearchTerms(string displayName, string publisher)
+    {
+        var terms = BuildRemnantDirectorySearchTerms(displayName, publisher);
+        var publisherTerms = SplitForTrace(publisher).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var distinctiveWords = SplitForTrace(Regex.Replace(displayName, @"\([^)]*\)", " "))
+            .Where(w => w.Length >= 3 && w.Any(char.IsLetter) && w is not ("x64" or "x86" or "bit") &&
+                        !publisherTerms.Contains(w) && !RemnantNoiseTerms.Contains(w))
+            .Distinct()
+            .Count();
+
+        if (distinctiveWords != 1)
+        {
+            var fullName = NormalizeSearchTerm(displayName);
+            terms.RemoveWhere(t => !t.Equals(fullName, StringComparison.OrdinalIgnoreCase));
         }
 
         return terms;
@@ -605,10 +679,20 @@ public static class UninstallerService
     /// Parses a Windows UninstallString into a filename and arguments.
     /// Handles quoted paths, MsiExec, and direct exe paths.
     /// </summary>
-    private static (string FileName, string Arguments) ParseUninstallString(
+    internal static (string FileName, string Arguments) ParseUninstallString(
         string uninstallString, bool isWindowsInstaller)
     {
         uninstallString = uninstallString.Trim();
+
+        // winget-installed apps register a bare command with no ".exe" to split on. The full
+        // alias path avoids an elevated search for whatever "winget" is found first.
+        if (uninstallString.StartsWith("winget ", StringComparison.OrdinalIgnoreCase))
+        {
+            var winget = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                @"Microsoft\WindowsApps\winget.exe");
+            return (winget, uninstallString["winget ".Length..].TrimStart());
+        }
 
         // MSI-based installs: use msiexec /x {GUID}
         if (isWindowsInstaller || uninstallString.Contains("MsiExec", StringComparison.OrdinalIgnoreCase))

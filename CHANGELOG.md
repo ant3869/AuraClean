@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Visual redesign.** Warm graphite / paper neutrals with a citron accent (olive in light), vivid status tones, squared corners, flat surfaces (no glows or gradients); each sidebar section has its own hue and the dashboard tiles are solid color blocks. Every text color still meets WCAG AA in both themes.
+- **Icons** now come from Windows' own Segoe Fluent Icons font (Segoe MDL2 Assets on Windows 10) through a small typed `FluentIcon` control, replacing the generic Material set; the sidebar shows the app's real icon.
+
+### Fixed
+
+- Analyze could freeze the window ("Not Responding"): every scanned file copied all settings, repeated for each row already listed. Large scans now stay responsive.
+- Checkboxes in data grids were cut in half (16px cell padding in a 42px column); checkboxes now use a compact custom template and grids use 10px padding.
+- Minimum window size is now 1100×680. History filters wrap and the page scrolls on short windows; Startup Manager and Uninstaller tables scroll sideways; System Information filters and long labels wrap.
+- "No applications match your search" and "No cleanup history yet" no longer appear on top of real results.
+- Settings toggles fell back to the stock Windows checkbox look.
+- README version badge still read 1.5.1.
+
 ## [1.6.0-rc.2] - 2026-10-24 (release candidate)
 
 ### Changed

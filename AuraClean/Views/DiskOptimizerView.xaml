@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraClean.Views.DiskOptimizerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:AuraClean.Converters"
              xmlns:helpers="clr-namespace:AuraClean.Helpers">
@@ -18,8 +19,8 @@
                     helpers:AnimationHelper.AnimateOnVisible="True"
                     helpers:AnimationHelper.StaggerIndex="0">
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <materialDesign:PackIcon Kind="Harddisk" Width="16" Height="16"
+                <Border Style="{StaticResource AuraPageIcon}" TextElement.Foreground="{DynamicResource AuraHueAmber}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <fi:FluentIcon Kind="Harddisk" Width="16" Height="16"
                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <TextBlock Text="Disk Optimizer" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
@@ -47,7 +48,7 @@
                         IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"
                         Padding="20,10">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Magnify" Width="18" Height="18"
+                        <fi:FluentIcon Kind="Magnify" Width="18" Height="18"
                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
                         <TextBlock Text="Analyze" VerticalAlignment="Center" />
                     </StackPanel>
@@ -60,7 +61,7 @@
                         IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"
                         Padding="20,10" Margin="8,0,0,0">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="RocketLaunch" Width="18" Height="18"
+                        <fi:FluentIcon Kind="RocketLaunch" Width="18" Height="18"
                                                  VerticalAlignment="Center" Margin="0,0,6,0" />
                         <TextBlock Text="Optimize" VerticalAlignment="Center" />
                     </StackPanel>
@@ -82,7 +83,7 @@
                         IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"
                         Padding="14,8" Margin="4,0,0,0">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Refresh" Width="16" Height="16"
+                        <fi:FluentIcon Kind="Refresh" Width="16" Height="16"
                                                  VerticalAlignment="Center" Margin="0,0,4,0" />
                         <TextBlock Text="Refresh" VerticalAlignment="Center" />
                     </StackPanel>
@@ -92,7 +93,7 @@
                 <ProgressBar Grid.Column="5" IsIndeterminate="True"
                              Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"
                              Margin="16,0,0,0" VerticalAlignment="Center"
-                             Foreground="{StaticResource AuraAccentTeal}" />
+                             Foreground="{DynamicResource AuraAccentTeal}" />
 
                 <!-- Cancel -->
                 <Button Grid.Column="6" Style="{StaticResource AuraGhostButton}"
@@ -115,7 +116,7 @@
                   GridLinesVisibility="Horizontal"
                   HorizontalGridLinesBrush="{DynamicResource AuraBorderSubtle}"
                   RowBackground="Transparent"
-                  AlternatingRowBackground="{StaticResource AuraOverlayFaint}"
+                  AlternatingRowBackground="{DynamicResource AuraOverlayFaint}"
                   HeadersVisibility="Column">
 
             <DataGrid.Columns>
@@ -131,14 +132,14 @@
                 </DataGridTemplateColumn>
 
                 <!-- Drive -->
-                <DataGridTextColumn Header="Drive" Binding="{Binding DisplayName}" Width="*"
+                <DataGridTextColumn Header="Drive" Binding="{Binding DisplayName}" Width="*" MinWidth="150"
                                     IsReadOnly="True"
                                     Foreground="{DynamicResource AuraTextPrimary}" />
 
                 <!-- Type -->
                 <DataGridTextColumn Header="Type" Binding="{Binding MediaTypeLabel}" Width="80"
                                     IsReadOnly="True"
-                                    Foreground="{StaticResource AuraAccentTeal}" />
+                                    Foreground="{DynamicResource AuraAccentTeal}" />
 
                 <!-- File System -->
                 <DataGridTextColumn Header="Format" Binding="{Binding FileSystem}" Width="80"
@@ -162,7 +163,7 @@
                             <DockPanel VerticalAlignment="Center">
                                 <TextBlock DockPanel.Dock="Right"
                                            Style="{StaticResource AuraMono}"
-                                           Text="{Binding FragmentPercent, StringFormat={}{0}%}"
+                                           Text="{Binding FragmentText}"
                                            MinWidth="34" TextAlignment="Right" Margin="8,0,0,0"
                                            VerticalAlignment="Center"
                                            FontSize="11" Foreground="{DynamicResource AuraTextPrimary}" />
@@ -180,10 +181,10 @@
                 <!-- Action -->
                 <DataGridTextColumn Header="Action" Binding="{Binding OptimizeAction}" Width="120"
                                     IsReadOnly="True"
-                                    Foreground="{StaticResource AuraAccentPurple}" />
+                                    Foreground="{DynamicResource AuraAccentPurple}" />
 
                 <!-- Status -->
-                <DataGridTextColumn Header="Status" Binding="{Binding StatusMessage}" Width="200"
+                <DataGridTextColumn Header="Status" Binding="{Binding StatusMessage}" Width="*" MinWidth="140"
                                     IsReadOnly="True"
                                     Foreground="{DynamicResource AuraTextSecondary}" />
             </DataGrid.Columns>
@@ -205,13 +206,13 @@
                         </Style.Triggers>
                     </Style>
                 </StackPanel.Style>
-                <materialDesign:PackIcon Kind="HarddiskRemove"
+                <fi:FluentIcon Kind="HarddiskRemove"
                                          Width="48" Height="48"
                                          HorizontalAlignment="Center"
                                          Foreground="{DynamicResource AuraTextMuted}"
                                          Opacity="0.5" />
                 <TextBlock Text="No drives detected"
-                           FontSize="15" Margin="0,10,0,4"
+                           FontSize="{StaticResource AuraFontSizeMD}" Margin="0,10,0,4"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource AuraTextSecondary}" />
                 <TextBlock Text="Click Refresh to reload available drives"
@@ -222,7 +223,7 @@
 
         <!-- Status Bar -->
         <Border Grid.Row="3" Margin="0,12,0,0" Padding="8,8"
-                Background="{DynamicResource AuraSurfaceLight}" CornerRadius="8">
+                Background="{DynamicResource AuraSurfaceLight}" CornerRadius="4">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -236,7 +237,7 @@
                 <TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding CurrentOperation}" Grid.Column="1"
                            Text="{Binding CurrentOperation}"
                            AutomationProperties.LiveSetting="Polite"
-                           Foreground="{StaticResource AuraAccentTeal}"
+                           Foreground="{DynamicResource AuraAccentTeal}"
                            FontSize="12" VerticalAlignment="Center"
                            Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
             </Grid>

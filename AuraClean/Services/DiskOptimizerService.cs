@@ -252,29 +252,20 @@ public static class DiskOptimizerService
                 }
             }
 
-            // Simpler approach: query partition-to-letter mapping for each disk
-            foreach (var (diskNum, mediaType) in diskMediaTypes)
+            // Disk number -> drive letter from MSFT_Partition in the same namespace. (The Win32_DiskDrive
+            // association query this replaced failed with "Not found", leaving every drive "Unknown".)
+            using var partitions = new ManagementObjectSearcher(
+                @"\\.\root\Microsoft\Windows\Storage",
+                "SELECT DiskNumber, DriveLetter FROM MSFT_Partition");
+            foreach (var partition in partitions.Get())
             {
-                try
+                using (partition)
                 {
-                    var query = $"ASSOCIATORS OF {{Win32_DiskDrive.DeviceID='\\\\\\\\.\\\\PHYSICALDRIVE{diskNum}'}} WHERE AssocClass=Win32_DiskDriveToDiskPartition";
-                    using var partSearcher = new ManagementObjectSearcher(query);
-                    foreach (var partition in partSearcher.Get())
-                    {
-                        var partId = partition["DeviceID"]?.ToString() ?? "";
-                        var logQuery = $"ASSOCIATORS OF {{Win32_DiskPartition.DeviceID='{partId}'}} WHERE AssocClass=Win32_LogicalDiskToPartition";
-                        using var logSearcher = new ManagementObjectSearcher(logQuery);
-                        foreach (var logical in logSearcher.Get())
-                        {
-                            var letter = logical["DeviceID"]?.ToString()?.TrimEnd(':');
-                            if (!string.IsNullOrEmpty(letter))
-                                result[letter] = mediaType;
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    DiagnosticLogger.Warn("DiskOptimizer", "Failed to query logical disk mapping", ex);
+                    char letter = Convert.ToChar(partition["DriveLetter"] ?? '\0');
+                    if (char.IsLetter(letter) &&
+                        int.TryParse(partition["DiskNumber"]?.ToString(), out var diskNum) &&
+                        diskMediaTypes.TryGetValue(diskNum, out var mediaType))
+                        result[letter.ToString()] = mediaType;
                 }
             }
         }

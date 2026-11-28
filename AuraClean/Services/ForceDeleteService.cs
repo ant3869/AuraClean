@@ -172,13 +172,15 @@ public static class ForceDeleteService
     }
 
     /// <summary>
-    /// Force-uninstalls a program whose own uninstaller is broken: removes its install directory
-    /// (only when it passes the safety checks) and its Uninstall registry entry.
-    /// Leftover files and registry keys are NOT deleted automatically — the caller should run a
-    /// post-uninstall scan so the user can review them.
+    /// Force-uninstalls a program whose own uninstaller is broken: moves its install directory
+    /// into the restorable leftover backup (only when no other installed program uses it) and
+    /// removes its Uninstall registry entry. Nothing is permanently deleted and no process is
+    /// killed. The caller should run a post-uninstall scan so the user can review leftovers.
     /// </summary>
     public static async Task<ForceUninstallResult> ForceUninstallAsync(
         Models.InstalledProgram program,
+        IReadOnlyList<Models.InstalledProgram> installedPrograms,
+        LeftoverBackupStore store,
         bool dryRun = false,
         IProgress<string>? progress = null,
         CancellationToken ct = default)
@@ -189,31 +191,48 @@ public static class ForceDeleteService
         {
             ct.ThrowIfCancellationRequested();
 
-            // Step 1: Remove install directory if known and safe.
+            // Step 1: Move the install directory into the backup if known and exclusively ours.
             var installDir = PathSafety.Normalize(program.InstallLocation);
             if (installDir != null && Directory.Exists(installDir))
             {
-                if (!PathSafety.IsSafeToDeleteDirectory(installDir, out var reason))
+                progress?.Report($"Processing install directory: {installDir}...");
+                var size = await Task.Run(() => UninstallerService.GetDirectorySize(installDir), ct);
+
+                if (dryRun)
                 {
-                    result.Warnings.Add($"Install folder skipped: {reason}");
-                    DiagnosticLogger.Warn("ForceDelete", $"Install location of {program.DisplayName} rejected: {reason}");
+                    var verdict = LeftoverOwnershipEvaluator.AssessPath(installDir, isDirectory: true, program,
+                        LeftoverOwnershipEvaluator.OtherPrograms(program, installedPrograms));
+                    if (verdict.IsBlocked)
+                        result.Warnings.Add($"Install folder would be kept: {verdict.Summary}");
+                    else
+                    {
+                        result.DirectoriesIdentified.Add(installDir);
+                        result.TotalSizeBytes += size;
+                    }
                 }
                 else
                 {
-                    progress?.Report($"Processing install directory: {installDir}...");
-                    if (dryRun)
+                    store.RecoverInterrupted();
+                    var item = new Models.JunkItem
                     {
-                        result.DirectoriesIdentified.Add(installDir);
-                        result.TotalSizeBytes += await Task.Run(() => UninstallerService.GetDirectorySize(installDir), ct);
+                        Path = installDir,
+                        Type = Models.JunkType.RemnantDirectory,
+                        SizeBytes = size,
+                        IsSelected = true
+                    };
+                    var moved = (await LeftoverRemovalService.RemoveAsync(
+                        [item], program, installedPrograms, store, progress, ct))[0];
+
+                    if (moved.Outcome == LeftoverRemovalOutcome.MovedToBackup)
+                        result.FilesDeleted++;
+                    else if (moved.Outcome == LeftoverRemovalOutcome.Failed)
+                    {
+                        // Keep the entry so the user can close the program and retry.
+                        result.Message = $"Force uninstall stopped; nothing was removed. {moved.Message}";
+                        return result;
                     }
                     else
-                    {
-                        var delResult = await ForceDeleteAsync(installDir,
-                            terminateLockers: true, scheduleBootDelete: true, progress: progress);
-                        if (delResult.Success) result.FilesDeleted++;
-                        else result.Warnings.Add(delResult.Message);
-                        result.KilledProcesses.AddRange(delResult.KilledProcesses);
-                    }
+                        result.Warnings.Add($"Install folder kept at {installDir}: {moved.Message}");
                 }
             }
 
@@ -244,7 +263,7 @@ public static class ForceDeleteService
             result.Message = dryRun
                 ? $"[DRY RUN] Would remove: {result.DirectoriesIdentified.Count} folder(s), " +
                   $"{result.RegistryKeysIdentified.Count} registry key(s) ({FormatHelper.FormatBytes(result.TotalSizeBytes)})."
-                : $"Force uninstall: {result.FilesDeleted} folder(s) removed, " +
+                : $"Force uninstall: {result.FilesDeleted} folder(s) moved to the restorable backup, " +
                   $"{result.RegistryKeysRemoved} registry key(s) removed." +
                   (result.Warnings.Count > 0 ? $" {result.Warnings.Count} warning(s): {result.Warnings[0]}" : string.Empty);
         }

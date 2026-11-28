@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraClean.Views.SoftwareUpdaterView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:AuraClean.Converters">
 
@@ -15,8 +16,8 @@
         <!-- Title -->
         <StackPanel Grid.Row="0" Margin="0,0,0,20">
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <materialDesign:PackIcon Kind="Update" Width="16" Height="16"
+                <Border Style="{StaticResource AuraPageIcon}" TextElement.Foreground="{DynamicResource AuraHueCoral}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <fi:FluentIcon Kind="Update" Width="16" Height="16"
                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <TextBlock Text="Software Updater" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
@@ -30,15 +31,15 @@
                 <StackPanel Orientation="Horizontal">
                     <Button Content="Check for Updates"
                             Command="{Binding CheckForUpdatesCommand}"
-                            Style="{StaticResource AuraSecondaryButton}"
+                            Style="{StaticResource AuraPrimaryButton}"
                             Height="36" Padding="20,0"
                             IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}" />
 
                     <Button Content="Update Selected"
                             Command="{Binding UpdateSelectedCommand}"
-                            Style="{StaticResource AuraPrimaryButton}"
+                            Style="{StaticResource AuraSecondaryButton}"
                             Height="36" Padding="20,0" Margin="12,0,0,0"
-                            IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}" />
+                            IsEnabled="{Binding CanUpdate}" />
 
                     <Button Content="Select All"
                             Command="{Binding SelectAllCommand}"
@@ -54,14 +55,14 @@
                 <!-- Progress indicator -->
                 <ProgressBar IsIndeterminate="True" Margin="0,12,0,0"
                              Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"
-                             Foreground="{StaticResource AuraAccentTeal}"
+                             Foreground="{DynamicResource AuraAccentTeal}"
                              Height="3" />
             </StackPanel>
         </Border>
 
         <!-- Results List -->
         <Border Grid.Row="2" Background="{DynamicResource AuraSurface}"
-                CornerRadius="12" Padding="4">
+                CornerRadius="6" Padding="4">
             <Grid>
                 <DataGrid ItemsSource="{Binding Programs}"
                       AutoGenerateColumns="False"
@@ -73,9 +74,9 @@
                       GridLinesVisibility="Horizontal"
                       HorizontalGridLinesBrush="{DynamicResource AuraBorderSubtle}"
                       RowBackground="Transparent"
-                      AlternatingRowBackground="{StaticResource AuraOverlaySubtle}"
+                      AlternatingRowBackground="{DynamicResource AuraOverlaySubtle}"
                       HeadersVisibility="Column"
-                      FontSize="12.5">
+                      FontSize="{StaticResource AuraFontSizeBody}">
                 <DataGrid.Columns>
                     <DataGridCheckBoxColumn Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
                                             Width="40" />
@@ -108,13 +109,13 @@
                             </Style.Triggers>
                         </Style>
                     </StackPanel.Style>
-                    <materialDesign:PackIcon Kind="PackageVariantPlus"
+                    <fi:FluentIcon Kind="PackageVariantPlus"
                                              Width="48" Height="48"
                                              HorizontalAlignment="Center"
                                              Foreground="{DynamicResource AuraTextMuted}"
                                              Opacity="0.5" />
                     <TextBlock Text="Check for software updates"
-                               FontSize="15" Margin="0,10,0,4"
+                               FontSize="{StaticResource AuraFontSizeMD}" Margin="0,10,0,4"
                                HorizontalAlignment="Center"
                                Foreground="{DynamicResource AuraTextSecondary}" />
                     <TextBlock Text="Click 'Check for Updates' to scan for outdated software"

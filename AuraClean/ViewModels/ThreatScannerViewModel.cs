@@ -524,16 +524,37 @@ public partial class ThreatScannerViewModel : ObservableObject
             }));
     }
 
+    private const string LastScanFormat = "MMM dd, yyyy HH:mm";
+
+    private static string LastScanPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "AuraClean", "last_threat_scan.txt");
+
+    /// <summary>When the last threat scan finished; null when none is recorded or the stamp can't be read.</summary>
+    public static DateTime? ReadLastScanTime()
+    {
+        try
+        {
+            return File.Exists(LastScanPath) &&
+                   DateTime.TryParseExact(File.ReadAllText(LastScanPath).Trim(), LastScanFormat,
+                       System.Globalization.CultureInfo.CurrentCulture, System.Globalization.DateTimeStyles.None, out var time)
+                ? time
+                : null;
+        }
+        catch (Exception ex)
+        {
+            DiagnosticLogger.Warn("ThreatScannerVM", "Failed to read last scan time", ex);
+            return null;
+        }
+    }
+
     private void LoadLastScanDate()
     {
         try
         {
-            var path = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "AuraClean", "last_threat_scan.txt");
-            if (File.Exists(path))
+            if (File.Exists(LastScanPath))
             {
-                LastScanDate = File.ReadAllText(path).Trim();
+                LastScanDate = File.ReadAllText(LastScanPath).Trim();
             }
         }
         catch (Exception ex)
@@ -550,7 +571,7 @@ public partial class ThreatScannerViewModel : ObservableObject
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "AuraClean");
             Directory.CreateDirectory(dir);
-            var now = DateTime.Now.ToString("MMM dd, yyyy HH:mm");
+            var now = DateTime.Now.ToString(LastScanFormat);
             File.WriteAllText(Path.Combine(dir, "last_threat_scan.txt"), now);
             LastScanDate = now;
         }

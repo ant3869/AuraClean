@@ -123,6 +123,23 @@ public static class SettingsService
     public static string GetSettingsDirectory() => SettingsDir;
 
     /// <summary>
+    /// Read-only view of the exclusion list without the defensive copy: it is checked once per
+    /// scanned file, where cloning all settings each time froze the window.
+    /// </summary>
+    internal static IReadOnlyList<string> CleanerExclusions
+    {
+        get
+        {
+            lock (_lock)
+            {
+                if (_cached == null)
+                    Load();
+                return _cached?.CleanerExcludedPaths ?? [];
+            }
+        }
+    }
+
+    /// <summary>
     /// Invalidates cached settings so next Load() re-reads from disk.
     /// </summary>
     public static void InvalidateCache()

@@ -122,6 +122,7 @@ public static class ThemeService
 
         var light = ThemeModes.ResolveIsLight(Mode, SystemPrefersLight());
         var palette = ThemePalette.Build(light);
+        bool switchedAtRuntime = _hasApplied && light != IsLightTheme;
 
         try
         {
@@ -144,6 +145,10 @@ public static class ThemeService
         }
 
         ThemeChanged?.Invoke(null, EventArgs.Empty);
+
+        // After ThemeChanged, so converters that rebuild their palette on that event are ready.
+        if (switchedAtRuntime)
+            ThemeBindingRefresher.RefreshOpenWindows();
     }
 
     private static void ApplyMaterialDesignTheme(bool light, ThemeResourceSet palette)
@@ -167,8 +172,9 @@ public static class ThemeService
 
             // MaterialDesign animates unfrozen brushes it finds under its own keys when its theme
             // changes; an animation would override the palette, so those keys always get a fresh
-            // frozen brush. AuraClean's own brushes are updated in place so StaticResource
-            // consumers repaint too.
+            // frozen brush. AuraClean's own brushes are updated in place when still unfrozen; a
+            // style that holds one via StaticResource freezes it, so views must use DynamicResource
+            // for theme brushes (a test enforces this).
             if (!key.StartsWith("MaterialDesign", StringComparison.Ordinal) &&
                 resources[key] is SolidColorBrush { IsFrozen: false } brush)
             {

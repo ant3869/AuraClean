@@ -72,6 +72,10 @@ public partial class InstalledProgram : ObservableObject
         }
     }
 
+    /// <summary>The install date for display; blank when the registry value is not a real date.</summary>
+    public string InstalledDisplay =>
+        InstallDateParsed?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty;
+
     private static string? GetDriveRoot(string? raw)
     {
         if (string.IsNullOrWhiteSpace(raw))

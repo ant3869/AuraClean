@@ -51,7 +51,8 @@ public class BoolToVisibilityConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        bool boolValue = value is true;
+        // A count counts as true when non-zero: "Count, ConverterParameter=Inverse" drives empty states.
+        bool boolValue = value is true || value is int count && count != 0;
         if (parameter is string p && p.Equals("Inverse", StringComparison.OrdinalIgnoreCase))
             boolValue = !boolValue;
         return boolValue ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
@@ -92,8 +93,10 @@ public class IntToVisibilityConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        if (value is int i) return i > 0 ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
-        return System.Windows.Visibility.Collapsed;
+        if (value is not int i) return System.Windows.Visibility.Collapsed;
+        // ConverterParameter=inverse: visible only when there is nothing (empty states).
+        var inverse = parameter is string p && p.Equals("inverse", StringComparison.OrdinalIgnoreCase);
+        return (i > 0) != inverse ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
@@ -105,7 +108,7 @@ public class IntToVisibilityConverter : IValueConverter
 /// red below 40, amber below 70, green otherwise. Returns the shared theme brush so the
 /// gauge repaints when the theme changes.
 /// </summary>
-public class HealthScoreColorConverter : IValueConverter
+public class HealthScoreColorConverter : IValueConverter, AuraClean.Helpers.IThemeAwareConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
         ThemeBrushes.Get(value is int score ? ThemeBrushes.ForScore(score) : "AuraTextMuted");
@@ -137,7 +140,7 @@ public static class ThemeBrushes
 /// tones so fills and borders stay legible on white. Bindings re-evaluate on the
 /// next data refresh after a theme switch.
 /// </summary>
-public class TreemapColorConverter : IValueConverter
+public class TreemapColorConverter : IValueConverter, AuraClean.Helpers.IThemeAwareConverter
 {
     // Dark theme: bright distinct tones for dark surfaces.
     private static readonly System.Windows.Media.Color[] DarkPalette =
@@ -224,7 +227,7 @@ public class ScoreToWidthConverter : IValueConverter
 /// Converts a theme brush key (e.g. "AuraOk") or a "#RRGGBB" string to a brush.
 /// Keys resolve to the shared theme brushes, so bound elements follow theme changes.
 /// </summary>
-public class HexToBrushConverter : IValueConverter
+public class HexToBrushConverter : IValueConverter, AuraClean.Helpers.IThemeAwareConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
@@ -262,7 +265,7 @@ public class ExpandedChevronAngleConverter : IValueConverter
 }
 
 /// <summary>Trend arrow tone: up = ok, down = err, flat = dim.</summary>
-public class TrendArrowColorConverter : IValueConverter
+public class TrendArrowColorConverter : IValueConverter, AuraClean.Helpers.IThemeAwareConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
         ThemeBrushes.Get((value as string) switch
@@ -315,4 +318,45 @@ public class ValuesEqualConverter : IMultiValueConverter
 
     public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
         => throw new NotSupportedException();
+}
+
+/// <summary>
+/// Gives each group (by its name) one of Mission Control's category hues, so group lanes read like
+/// its inventory categories: label and chevron in the hue (Text), a faint wash (Fill), a hue-tinted
+/// line (Line). No name = the neutral group header. The hue is stable per name across runs.
+/// </summary>
+public class HueBrushConverter : IValueConverter, AuraClean.Helpers.IThemeAwareConverter
+{
+    // Tailwind 400s (dark) and 700s (light), the category hues Mission Control's inventory uses.
+    private static readonly string[] DarkHues = ["#4ADE80", "#38BDF8", "#A78BFA", "#FB923C", "#2DD4BF", "#FB7185", "#A3E635", "#FBBF24", "#60A5FA", "#E879F9"];
+    private static readonly string[] LightHues = ["#15803D", "#0369A1", "#6D28D9", "#C2410C", "#0F766E", "#BE123C", "#4D7C0F", "#B45309", "#1D4ED8", "#A21CAF"];
+
+    /// <summary>Deterministic hue for a name (string.GetHashCode is randomized per process).</summary>
+    public static Color HueFor(string name, bool light)
+    {
+        uint hash = 2166136261;
+        foreach (var ch in name.ToUpperInvariant())
+            hash = (hash ^ ch) * 16777619;
+        var hues = light ? LightHues : DarkHues;
+        return (Color)ColorConverter.ConvertFromString(hues[hash % (uint)hues.Length]);
+    }
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var part = parameter as string ?? "Text";
+        if (value is not string name || string.IsNullOrWhiteSpace(name))
+        {
+            var key = part switch { "Fill" => "AuraGroupHeaderBackground", "Line" => "AuraBorderSubtle", _ => "AuraTextBright" };
+            return Application.Current?.TryFindResource(key) ?? Brushes.Transparent;
+        }
+
+        var hue = HueFor(name, ThemeService.IsLightTheme);
+        byte alpha = part switch { "Fill" => 16, "Line" => 56, _ => 255 };
+        var brush = new SolidColorBrush(Color.FromArgb(alpha, hue.R, hue.G, hue.B));
+        brush.Freeze();
+        return brush;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        Binding.DoNothing;
 }

@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraClean.Views.OnboardingView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:helpers="clr-namespace:AuraClean.Helpers"
              Background="Transparent"
@@ -99,7 +100,7 @@
 
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                     <TextBlock Text="01" FontSize="14" FontWeight="SemiBold"
-                                               Foreground="{StaticResource AuraAccentPurple}"
+                                               Foreground="{DynamicResource AuraAccentPurple}"
                                                Width="32" />
                                     <TextBlock Text="Three workflows to manage your system"
                                                Foreground="{DynamicResource AuraTextPrimary}"
@@ -108,7 +109,7 @@
 
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                     <TextBlock Text="02" FontSize="14" FontWeight="SemiBold"
-                                               Foreground="{StaticResource AuraAccentPurple}"
+                                               Foreground="{DynamicResource AuraAccentPurple}"
                                                Width="32" />
                                     <TextBlock Text="Safety features that protect your data"
                                                Foreground="{DynamicResource AuraTextPrimary}"
@@ -117,7 +118,7 @@
 
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
                                     <TextBlock Text="03" FontSize="14" FontWeight="SemiBold"
-                                               Foreground="{StaticResource AuraAccentPurple}"
+                                               Foreground="{DynamicResource AuraAccentPurple}"
                                                Width="32" />
                                     <TextBlock Text="How to run your first health check"
                                                Foreground="{DynamicResource AuraTextPrimary}"
@@ -157,7 +158,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Border Style="{StaticResource FeatureIcon}">
-                                <materialDesign:PackIcon Kind="Broom" Width="24" Height="24"
+                                <fi:FluentIcon Kind="Broom" Width="24" Height="24"
                                                          Foreground="{DynamicResource AuraAccentSoft}"
                                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
@@ -188,7 +189,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Border Style="{StaticResource FeatureIcon}">
-                                <materialDesign:PackIcon Kind="ShieldSearch" Width="24" Height="24"
+                                <fi:FluentIcon Kind="ShieldSearch" Width="24" Height="24"
                                                          Foreground="{DynamicResource AuraAccentSoft}"
                                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
@@ -219,7 +220,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Border Style="{StaticResource FeatureIcon}">
-                                <materialDesign:PackIcon Kind="RocketLaunch" Width="24" Height="24"
+                                <fi:FluentIcon Kind="RocketLaunch" Width="24" Height="24"
                                                          Foreground="{DynamicResource AuraAccentSoft}"
                                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
@@ -274,10 +275,10 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="&#xE8FB;" FontFamily="Segoe MDL2 Assets"
-                                       FontSize="20" Foreground="{StaticResource AuraSuccess}"
+                                       FontSize="20" Foreground="{DynamicResource AuraSuccess}"
                                        VerticalAlignment="Top" Margin="0,2,0,0" />
                             <StackPanel Grid.Column="1">
-                                <TextBlock Text="Restore Points" FontSize="15" FontWeight="Medium"
+                                <TextBlock Text="Restore Points" FontSize="{StaticResource AuraFontSizeMD}" FontWeight="Medium"
                                            Foreground="{DynamicResource AuraTextBright}" />
                                 <TextBlock Style="{StaticResource OnboardBody}" Margin="0,4,0,0">
                                     Before any cleanup, AuraClean creates a Windows System Restore point.
@@ -292,11 +293,11 @@
                                 <ColumnDefinition Width="44" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <materialDesign:PackIcon Kind="ShieldOff" Width="22" Height="22"
+                            <fi:FluentIcon Kind="ShieldOff" Width="22" Height="22"
                                                      Foreground="{DynamicResource AuraAccentSoft}"
                                                      VerticalAlignment="Top" Margin="0,2,0,0" />
                             <StackPanel Grid.Column="1">
-                                <TextBlock Text="Quarantine" FontSize="15" FontWeight="Medium"
+                                <TextBlock Text="Quarantine" FontSize="{StaticResource AuraFontSizeMD}" FontWeight="Medium"
                                            Foreground="{DynamicResource AuraTextBright}" />
                                 <TextBlock Style="{StaticResource OnboardBody}" Margin="0,4,0,0">
                                     Suspicious files are quarantined, not deleted. They're stored safely
@@ -311,11 +312,11 @@
                                 <ColumnDefinition Width="44" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <materialDesign:PackIcon Kind="TestTube" Width="22" Height="22"
+                            <fi:FluentIcon Kind="TestTube" Width="22" Height="22"
                                                      Foreground="{DynamicResource AuraAccentSoft}"
                                                      VerticalAlignment="Top" Margin="0,2,0,0" />
                             <StackPanel Grid.Column="1">
-                                <TextBlock Text="Dry Run Mode" FontSize="15" FontWeight="Medium"
+                                <TextBlock Text="Dry Run Mode" FontSize="{StaticResource AuraFontSizeMD}" FontWeight="Medium"
                                            Foreground="{DynamicResource AuraTextBright}" />
                                 <TextBlock Style="{StaticResource OnboardBody}" Margin="0,4,0,0">
                                     Turn on Dry Run in Settings to preview what would be cleaned

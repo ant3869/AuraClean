@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraClean.Views.InstallMonitorView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:AuraClean.Converters">
 
@@ -15,8 +16,8 @@
         <!-- Title -->
         <StackPanel Grid.Row="0" Margin="0,0,0,24">
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <materialDesign:PackIcon Kind="CameraOutline" Width="16" Height="16"
+                <Border Style="{StaticResource AuraPageIcon}" TextElement.Foreground="{DynamicResource AuraHueCoral}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <fi:FluentIcon Kind="CameraOutline" Width="16" Height="16"
                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <TextBlock Text="Install Monitor" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
@@ -65,8 +66,8 @@
                     <!-- Stop Monitoring Button -->
                     <Button Content="STOP &amp; COMPARE"
                             Style="{StaticResource AuraOutlinedButton}"
-                            Foreground="{StaticResource AuraSuccess}"
-                            BorderBrush="{StaticResource AuraSuccess}"
+                            Foreground="{DynamicResource AuraSuccess}"
+                            BorderBrush="{DynamicResource AuraSuccess}"
                             Padding="24,10"
                             Command="{Binding StopMonitoringCommand}"
                             Visibility="{Binding IsMonitoring, Converter={StaticResource BoolToVis}}"
@@ -74,8 +75,8 @@
 
                     <Button Content="Cancel"
                             Style="{StaticResource AuraOutlinedButton}"
-                            BorderBrush="{StaticResource AuraDanger}"
-                            Foreground="{StaticResource AuraDanger}"
+                            BorderBrush="{DynamicResource AuraDanger}"
+                            Foreground="{DynamicResource AuraDanger}"
                             Command="{Binding CancelMonitoringCommand}"
                             Visibility="{Binding IsMonitoring, Converter={StaticResource BoolToVis}}" />
                 </StackPanel>
@@ -95,7 +96,7 @@
                                  Foreground="{DynamicResource AuraAccent}"
                                  HorizontalAlignment="Center" />
                     <TextBlock Text="Monitoring Active" FontSize="16" FontWeight="SemiBold"
-                               Foreground="{StaticResource AuraAccentPurple}"
+                               Foreground="{DynamicResource AuraAccentPurple}"
                                HorizontalAlignment="Center" Margin="0,16,0,4" />
                     <TextBlock Text="Install your software now, then click 'Stop &amp; Compare'"
                                Foreground="{DynamicResource AuraTextSecondary}"
@@ -121,50 +122,46 @@
 
                     <!-- Hero stat: Registry Keys -->
                     <Border Grid.Column="0" Style="{StaticResource AuraCard}"
-                            BorderThickness="3,0,0,0" BorderBrush="{StaticResource AuraAccentPurple}"
                             Margin="0,0,0,12">
                         <StackPanel>
                             <TextBlock Text="Registry Keys" FontSize="12" Foreground="{DynamicResource AuraTextSecondary}" />
                             <TextBlock Text="{Binding NewRegistryKeysCount}" FontSize="24" FontWeight="SemiBold"
                                        FontFamily="{DynamicResource AuraFontFamilyMono}"
-                                       Foreground="{StaticResource AuraAccentPurple}" Margin="0,4,0,2" />
+                                       Foreground="{DynamicResource AuraAccentPurple}" Margin="0,4,0,2" />
                             <TextBlock Text="new entries detected" FontSize="11" Foreground="{DynamicResource AuraTextMuted}" />
                         </StackPanel>
                     </Border>
 
                     <!-- Compact: New Files -->
                     <Border Grid.Column="2" Style="{StaticResource AuraStatCard}"
-                            BorderThickness="3,0,0,0" BorderBrush="{StaticResource AuraAccentPurple}"
                             Padding="14,12" Margin="0,0,0,12">
                         <StackPanel>
                             <TextBlock Text="New Files" FontSize="11" Foreground="{DynamicResource AuraTextSecondary}" />
-                            <TextBlock Text="{Binding NewFilesCount}" FontSize="22" FontWeight="SemiBold"
+                            <TextBlock Text="{Binding NewFilesCount}" FontSize="{StaticResource AuraFontSizeKpi}" FontWeight="SemiBold"
                                        FontFamily="{DynamicResource AuraFontFamilyMono}"
-                                       Foreground="{StaticResource AuraAccentTeal}" Margin="0,4,0,0" />
+                                       Foreground="{DynamicResource AuraAccentTeal}" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
 
                     <!-- Compact: Total Size -->
                     <Border Grid.Column="4" Style="{StaticResource AuraStatCard}"
-                            BorderThickness="3,0,0,0" BorderBrush="{StaticResource AuraAccentPurple}"
                             Padding="14,12" Margin="0,0,0,12">
                         <StackPanel>
                             <TextBlock Text="Total Size" FontSize="11" Foreground="{DynamicResource AuraTextSecondary}" />
-                            <TextBlock Text="{Binding FormattedNewFileSize}" FontSize="22" FontWeight="SemiBold"
+                            <TextBlock Text="{Binding FormattedNewFileSize}" FontSize="{StaticResource AuraFontSizeKpi}" FontWeight="SemiBold"
                                        FontFamily="{DynamicResource AuraFontFamilyMono}"
-                                       Foreground="{StaticResource AuraWarning}" Margin="0,4,0,0" />
+                                       Foreground="{DynamicResource AuraWarning}" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
 
                     <!-- Compact: Directories -->
                     <Border Grid.Column="6" Style="{StaticResource AuraStatCard}"
-                            BorderThickness="3,0,0,0" BorderBrush="{StaticResource AuraAccentPurple}"
                             Padding="14,12" Margin="0,0,0,12">
                         <StackPanel>
                             <TextBlock Text="Directories" FontSize="11" Foreground="{DynamicResource AuraTextSecondary}" />
-                            <TextBlock Text="{Binding NewDirectoriesCount}" FontSize="22" FontWeight="SemiBold"
+                            <TextBlock Text="{Binding NewDirectoriesCount}" FontSize="{StaticResource AuraFontSizeKpi}" FontWeight="SemiBold"
                                        FontFamily="{DynamicResource AuraFontFamilyMono}"
-                                       Foreground="{StaticResource AuraAccentPurple}" Margin="0,4,0,0" />
+                                       Foreground="{DynamicResource AuraAccentPurple}" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
                 </Grid>

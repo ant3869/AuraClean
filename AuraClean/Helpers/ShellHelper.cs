@@ -11,6 +11,9 @@ public static class ShellHelper
 {
     private static string ExplorerPath => Path.Combine(PathSafety.WindowsDirectory, "explorer.exe");
 
+    /// <summary>Opens a protocol link through Explorer, so the handler does not inherit admin rights.</summary>
+    public static void OpenUri(string uri) => Process.Start(ExplorerPath, $"\"{uri}\"")?.Dispose();
+
     /// <summary>Opens Explorer with the file (or folder) selected. Returns false on failure.</summary>
     public static bool RevealInExplorer(string? path)
     {

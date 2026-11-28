@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraClean.Views.UninstallerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:AuraClean.Converters"
              xmlns:helpers="clr-namespace:AuraClean.Helpers">
@@ -19,11 +20,11 @@
                     helpers:AnimationHelper.AnimateOnVisible="True"
                     helpers:AnimationHelper.StaggerIndex="0">
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <materialDesign:PackIcon Kind="DeleteForever" Width="16" Height="16"
+                <Border Style="{StaticResource AuraPageIcon}" TextElement.Foreground="{DynamicResource AuraHueMint}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <fi:FluentIcon Kind="DeleteForever" Width="16" Height="16"
                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Text="Surgical Uninstaller" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
+                <TextBlock Text="Uninstaller" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
             </StackPanel>
             <TextBlock Text="Remove programs completely — including leftover files and registry keys." Style="{StaticResource AuraPageSubtitle}" />
         </StackPanel>
@@ -32,6 +33,8 @@
         <Grid Grid.Row="1" Margin="0,0,0,12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
@@ -57,8 +60,8 @@
             <Button Grid.Column="2"
                     Content="Uninstall"
                     Style="{StaticResource AuraOutlinedButton}"
-                    BorderBrush="{StaticResource AuraDanger}"
-                    Foreground="{StaticResource AuraDanger}"
+                    BorderBrush="{DynamicResource AuraDanger}"
+                    Foreground="{DynamicResource AuraDanger}"
                     Padding="16,8"
                     Command="{Binding UninstallSelectedCommand}"
                     Margin="0,0,8,0" />
@@ -71,17 +74,27 @@
                     Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}" />
 
             <Button Grid.Column="4"
+                    Content="Force Uninstall"
+                    Style="{StaticResource AuraOutlinedButton}"
+                    BorderBrush="{DynamicResource AuraDanger}"
+                    Foreground="{DynamicResource AuraDanger}"
+                    Padding="16,8"
+                    Margin="8,0,0,0"
+                    Command="{Binding ForceUninstallCommand}"
+                    ToolTip="For programs whose uninstaller is missing or broken"
+                    Visibility="{Binding IsAdvancedMode, Converter={StaticResource BoolToVis}}" />
+
+            <Button Grid.Column="6"
                     Content="Cancel"
                     Style="{StaticResource AuraGhostButton}"
                     Padding="16,8"
                     Margin="8,0,0,0"
                     Command="{Binding CancelLeftoverScanCommand}"
-                    Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}"
-                    AutomationProperties.Name="Cancel leftover scan" />
+                    Visibility="{Binding CanCancel, Converter={StaticResource BoolToVis}}"
+                    AutomationProperties.Name="Cancel" />
 
             <!-- Selection count badge -->
-            <Border Grid.Column="3" Margin="12,0,0,0" VerticalAlignment="Center"
-                    HorizontalAlignment="Right"
+            <Border Grid.Column="5" Margin="12,0,0,0" VerticalAlignment="Center"
                     Visibility="{Binding ShowProgramSelectionBadge, Converter={StaticResource BoolToVis}}">
                 <Border Style="{StaticResource AuraPill}"
                         Padding="8,2">
@@ -95,7 +108,7 @@
 
         <!-- Program List -->
         <Border Grid.Row="2" Style="{StaticResource AuraDataCard}"
-                CornerRadius="8" Margin="0,0,0,12">
+                CornerRadius="4" Margin="0,0,0,12">
             <Grid>
                 <!-- Loading overlay -->
                 <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}"
@@ -115,7 +128,7 @@
                           SelectionMode="Extended"
                           VirtualizingStackPanel.IsVirtualizing="True"
                           VirtualizingStackPanel.VirtualizationMode="Recycling"
-                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto">
                     <ListView.Resources>
                         <!-- Headers are left-aligned like the cell text beneath them (they were centered). -->
                         <Style TargetType="GridViewColumnHeader" BasedOn="{StaticResource {x:Type GridViewColumnHeader}}">
@@ -232,7 +245,7 @@
                                 </GridViewColumn.HeaderTemplate>
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
-                                        <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding InstallDate}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding InstalledDisplay, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
@@ -276,13 +289,13 @@
                             </Style.Triggers>
                         </Style>
                     </StackPanel.Style>
-                    <materialDesign:PackIcon Kind="PackageVariantRemove"
+                    <fi:FluentIcon Kind="PackageVariantRemove"
                                              Width="48" Height="48"
                                              HorizontalAlignment="Center"
                                              Foreground="{DynamicResource AuraTextMuted}"
                                              Opacity="0.5" />
                     <TextBlock Text="No programs found"
-                               FontSize="15" Margin="0,10,0,4"
+                               FontSize="{StaticResource AuraFontSizeMD}" Margin="0,10,0,4"
                                HorizontalAlignment="Center"
                                Foreground="{DynamicResource AuraTextSecondary}" />
                     <TextBlock Text="Try adjusting your search filter or refresh the list"
@@ -302,7 +315,7 @@
                   AutomationProperties.Name="Leftovers found"
                   Margin="0,0,0,12">
             <Border Style="{StaticResource AuraStatCard}"
-                    CornerRadius="8" Padding="8" MaxHeight="200">
+                    CornerRadius="4" Padding="8" MaxHeight="200">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding PostUninstallJunk}">
                         <ItemsControl.ItemTemplate>
@@ -350,7 +363,7 @@
                                     </StackPanel>
                                     <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Grid.Column="2"
                                                Text="{Binding FormattedSize}"
-                                               Foreground="{StaticResource AuraAccentTeal}"
+                                               Foreground="{DynamicResource AuraAccentTeal}"
                                                FontSize="12"
                                                VerticalAlignment="Center"
                                                Margin="8,0,0,0" />

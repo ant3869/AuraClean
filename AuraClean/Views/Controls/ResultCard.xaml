@@ -5,26 +5,29 @@
              KeyDown="OnKeyDown"
              AutomationProperties.LiveSetting="Polite">
     <Border x:Name="CardBorder"
-            Background="{DynamicResource AuraSurfaceLight}"
-            CornerRadius="10"
+            Background="{DynamicResource AuraCardBackground}"
+            BorderBrush="{DynamicResource AuraCardBorder}"
+            BorderThickness="1"
+            CornerRadius="6"
             Padding="0"
             Margin="0,8,0,0"
             Cursor="Hand"
             MouseLeftButtonUp="OnCardClicked"
             AutomationProperties.Name="Action result">
         <Grid>
-            <!-- Thin left accent border -->
-            <Border x:Name="AccentStripe"
-                    Width="4" HorizontalAlignment="Left"
-                    CornerRadius="10,0,0,10"
-                    Background="{DynamicResource AuraSuccess}" />
-
-            <StackPanel Margin="20,16,16,16">
-                <TextBlock x:Name="ValueText"
-                           FontSize="24" FontWeight="SemiBold"
-                           FontFamily="{DynamicResource AuraFontFamilyMono}"
-                           Foreground="{DynamicResource AuraTextBright}"
-                           AutomationProperties.LiveSetting="Polite" />
+            <StackPanel Margin="16,14,16,14">
+                <!-- Status marker: a small square in the result tone, beside the value -->
+                <StackPanel Orientation="Horizontal">
+                    <Border x:Name="AccentStripe"
+                            Width="8" Height="8" CornerRadius="1"
+                            Margin="0,0,10,0" VerticalAlignment="Center"
+                            Background="{DynamicResource AuraSuccess}" />
+                    <TextBlock x:Name="ValueText"
+                               FontSize="24" FontWeight="SemiBold"
+                               FontFamily="{DynamicResource AuraFontFamilyMono}"
+                               Foreground="{DynamicResource AuraTextBright}"
+                               AutomationProperties.LiveSetting="Polite" />
+                </StackPanel>
                 <TextBlock x:Name="DescriptionText"
                            FontSize="13"
                            Foreground="{DynamicResource AuraTextSecondary}"

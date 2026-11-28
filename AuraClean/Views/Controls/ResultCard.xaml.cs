@@ -10,14 +10,14 @@ namespace AuraClean.Views.Controls;
 
 /// <summary>
 /// A post-action result card that appears after an operation completes.
-/// Shows value + description with a thin left-border accent stripe.
+/// Shows value + description with a small square status marker.
 /// Auto-dismisses after 8 seconds, or user can click/press Escape to dismiss.
 /// </summary>
 public partial class ResultCard : UserControl
 {
     private DispatcherTimer? _autoDismissTimer;
 
-    /// <summary>Accent severity determines the left-border color.</summary>
+    /// <summary>Accent severity determines the status marker color.</summary>
     public enum Severity { Success, Warning, Danger }
 
     public ResultCard()

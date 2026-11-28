@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraClean.Views.BrowserCleanerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:AuraClean.Converters"
              xmlns:helpers="clr-namespace:AuraClean.Helpers"
@@ -20,8 +21,8 @@
                     helpers:AnimationHelper.AnimateOnVisible="True"
                     helpers:AnimationHelper.StaggerIndex="0">
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <materialDesign:PackIcon Kind="Web" Width="16" Height="16"
+                <Border Style="{StaticResource AuraPageIcon}" TextElement.Foreground="{DynamicResource AuraHueMint}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <fi:FluentIcon Kind="Web" Width="16" Height="16"
                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <TextBlock Text="Privacy Clean" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
@@ -106,13 +107,13 @@
                     </Style.Triggers>
                 </Style>
             </StackPanel.Style>
-            <materialDesign:PackIcon Kind="Web"
+            <fi:FluentIcon Kind="Web"
                                      Width="48" Height="48"
                                      HorizontalAlignment="Center"
                                      Foreground="{DynamicResource AuraTextMuted}"
                                      Opacity="0.5" />
             <TextBlock Text="No browser data scanned"
-                       FontSize="15" Margin="0,10,0,4"
+                       FontSize="{StaticResource AuraFontSizeMD}" Margin="0,10,0,4"
                        HorizontalAlignment="Center"
                        Foreground="{DynamicResource AuraTextSecondary}" />
             <TextBlock Text="Click Scan to analyze browser caches and tracking data"
@@ -138,14 +139,13 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- Hero stat: Total Data Found -->
-                    <Border Grid.Column="0" Style="{StaticResource AuraCard}"
-                            BorderThickness="3,0,0,0" BorderBrush="{StaticResource AuraAccentTeal}">
+                    <Border Grid.Column="0" Style="{StaticResource AuraCard}">
                         <StackPanel>
                             <TextBlock Text="Total Data Found" FontSize="12"
                                        Foreground="{DynamicResource AuraTextSecondary}" />
                             <TextBlock Text="{Binding FormattedTotalSize}" FontSize="24" FontWeight="SemiBold"
                                        FontFamily="{DynamicResource AuraFontFamilyMono}"
-                                       Foreground="{StaticResource AuraAccentPurple}" Margin="0,4,0,2" />
+                                       Foreground="{DynamicResource AuraAccentPurple}" Margin="0,4,0,2" />
                             <TextBlock Text="across all detected browsers"
                                        FontSize="11" Foreground="{DynamicResource AuraTextMuted}" />
                         </StackPanel>
@@ -153,27 +153,25 @@
 
                     <!-- Compact: Reclaimable Space -->
                     <Border Grid.Column="2" Style="{StaticResource AuraStatCard}"
-                            BorderThickness="3,0,0,0" BorderBrush="{StaticResource AuraAccentTeal}"
                             Padding="14,12">
                         <StackPanel>
                             <TextBlock Text="Reclaimable" FontSize="11"
                                        Foreground="{DynamicResource AuraTextSecondary}" />
-                            <TextBlock Text="{Binding FormattedTotalSavings}" FontSize="22" FontWeight="SemiBold"
+                            <TextBlock Text="{Binding FormattedTotalSavings}" FontSize="{StaticResource AuraFontSizeKpi}" FontWeight="SemiBold"
                                        FontFamily="{DynamicResource AuraFontFamilyMono}"
-                                       Foreground="{StaticResource AuraSuccess}" Margin="0,4,0,0" />
+                                       Foreground="{DynamicResource AuraSuccess}" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
 
                     <!-- Compact: Clean Targets -->
                     <Border Grid.Column="4" Style="{StaticResource AuraStatCard}"
-                            BorderThickness="3,0,0,0" BorderBrush="{StaticResource AuraAccentTeal}"
                             Padding="14,12">
                         <StackPanel>
                             <TextBlock Text="Targets" FontSize="11"
                                        Foreground="{DynamicResource AuraTextSecondary}" />
-                            <TextBlock Text="{Binding TotalItemCount}" FontSize="22" FontWeight="SemiBold"
+                            <TextBlock Text="{Binding TotalItemCount}" FontSize="{StaticResource AuraFontSizeKpi}" FontWeight="SemiBold"
                                        FontFamily="{DynamicResource AuraFontFamilyMono}"
-                                       Foreground="{StaticResource AuraAccentTeal}" Margin="0,4,0,0" />
+                                       Foreground="{DynamicResource AuraAccentTeal}" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -212,7 +210,7 @@
 
                                     <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Grid.Column="2" Text="{Binding FormattedSize}"
                                                FontSize="18" FontWeight="SemiBold"
-                                               Foreground="{StaticResource AuraAccentPurple}"
+                                               Foreground="{DynamicResource AuraAccentPurple}"
                                                VerticalAlignment="Center" />
                                 </Grid>
                             </Border>

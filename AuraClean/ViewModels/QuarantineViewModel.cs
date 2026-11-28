@@ -24,11 +24,21 @@ public sealed class QuarantineChangedMessage
 public partial class QuarantineViewModel : ObservableObject
 {
     [ObservableProperty] private ObservableCollection<QuarantineEntryItem> _entries = [];
-    [ObservableProperty] private bool _isBusy;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanActOnEntries), nameof(CanPurgeExpired))]
+    private bool _isBusy;
     [ObservableProperty] private string _statusMessage = "No quarantined items.";
-    [ObservableProperty] private int _totalItems;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanActOnEntries))]
+    private int _totalItems;
     [ObservableProperty] private string _totalSizeDisplay = "0 B";
-    [ObservableProperty] private int _expiredCount;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanPurgeExpired))]
+    private int _expiredCount;
+
+    /// <summary>Restore / Delete only make sense with something in quarantine.</summary>
+    public bool CanActOnEntries => !IsBusy && TotalItems > 0;
+    public bool CanPurgeExpired => !IsBusy && ExpiredCount > 0;
     [ObservableProperty] private string _quarantinePath = string.Empty;
 
     public string SmartDeleteLabel

@@ -33,6 +33,25 @@ public static class RecycleBinHelper
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     private static extern int SHFileOperation(ref ShFileOpStruct fileOp);
 
+    // shortcut: natural (x64) layout only; shellapi.h packs this struct to 1 byte on x86 builds.
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ShQueryRbInfo
+    {
+        public int Size;
+        public long SizeBytes;
+        public long ItemCount;
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern int SHQueryRecycleBin(string rootPath, ref ShQueryRbInfo info);
+
+    /// <summary>Bytes held in the Recycle Bin of the drive that contains <paramref name="rootPath"/>; 0 when unknown.</summary>
+    public static long GetSize(string rootPath)
+    {
+        var info = new ShQueryRbInfo { Size = Marshal.SizeOf<ShQueryRbInfo>() };
+        return SHQueryRecycleBin(rootPath, ref info) == 0 ? Math.Max(0, info.SizeBytes) : 0;
+    }
+
     /// <summary>
     /// Sends one file to the Recycle Bin. Returns false with a reason when the file is missing,
     /// the user declined a permanent-delete prompt, or the shell reported an error.

@@ -167,8 +167,6 @@ public partial class MainViewModel : ObservableObject
     public LeftoverRestoreViewModel LeftoverRestore => _leftoverRestore.Value;
 
     // Dashboard freshness tiles (D1): cheapest existing data, never a new service.
-    [ObservableProperty] private string _diskFreeDisplay = "Not scanned yet";
-    [ObservableProperty] private string _diskFreeDetail = "Open System Cleaner or Storage Map to scan";
     [ObservableProperty] private string _hardwareGradeDisplay = "—";
     [ObservableProperty] private string _hardwareGradeDetail = "Visit System Info for the full breakdown";
     [ObservableProperty] private bool _cleanerAnalyzedOnce;
@@ -212,6 +210,9 @@ public partial class MainViewModel : ObservableObject
             e.PropertyName == nameof(CleanerViewModel.FormattedTotalSize) ||
             e.PropertyName == nameof(CleanerViewModel.TotalJunkSize))
             OnPropertyChanged(nameof(JunkTileDisplay));
+
+        if (e.PropertyName == nameof(CleanerViewModel.HasResults))
+            RefreshStorage(); // the junk slice of the storage bar
     }
 
     // Context menu
@@ -288,6 +289,7 @@ public partial class MainViewModel : ObservableObject
         _previousHealthScore = LastCleanedStore.LoadHealthScore();
 
         UpdateHealthScore();
+        InitializeDashboard();
         _ = LoadSystemInfoAsync();
     }
 
@@ -483,6 +485,20 @@ public partial class MainViewModel : ObservableObject
 
         try
         {
+            // Read-only registry/folder/task listing; feeds the Startup card and the score's startup factor.
+            if (!StartupManager.HasScanned && !StartupManager.IsBusy)
+            {
+                _ = StartupManager.LoadEntriesCommand.ExecuteAsync(null).ContinueWith(_ => UpdateHealthScore(),
+                    TaskScheduler.FromCurrentSynchronizationContext());
+            }
+        }
+        catch (Exception ex)
+        {
+            DiagnosticLogger.Warn("MainViewModel", "Dashboard prime: startup list load failed", ex);
+        }
+
+        try
+        {
             if (!Cleaner.HasResults && !Cleaner.IsBusy && Cleaner.TotalJunkSize <= 0)
             {
                 _ = Cleaner.AnalyzeCommand.ExecuteAsync(null).ContinueWith(t =>
@@ -499,26 +515,13 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Refreshes the dashboard-only tiles from the cheapest existing data:
-    /// disk-free % via DriveInfo on the system drive (no new service), hardware grade
-    /// only when the SystemInfo VM has already computed it (never blocks dashboard).
+    /// Refreshes the dashboard-only tiles from the cheapest existing data: the storage card
+    /// (DriveInfo), and the hardware grade only when the SystemInfo VM has already computed it
+    /// (never blocks the dashboard).
     /// </summary>
     private void RefreshDashboardTiles()
     {
-        try
-        {
-            var systemDrive = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory) ?? "C:\\");
-            if (systemDrive.IsReady && systemDrive.TotalSize > 0)
-            {
-                double freePct = systemDrive.AvailableFreeSpace * 100.0 / systemDrive.TotalSize;
-                DiskFreeDisplay = $"{freePct:0}% free";
-                DiskFreeDetail = $"{systemDrive.Name.TrimEnd('\\')} · {FormatHelper.FormatBytes(systemDrive.AvailableFreeSpace)} of {FormatHelper.FormatBytes(systemDrive.TotalSize)} free";
-            }
-        }
-        catch (Exception ex)
-        {
-            DiagnosticLogger.Warn("MainViewModel", "Dashboard tile: disk-free lookup failed", ex);
-        }
+        RefreshStorage();
 
         try
         {

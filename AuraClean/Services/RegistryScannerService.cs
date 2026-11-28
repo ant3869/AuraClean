@@ -74,7 +74,7 @@ public static class RegistryScannerService
         var results = new List<JunkItem>();
         if (string.IsNullOrWhiteSpace(programName)) return results;
 
-        var searchTerms = UninstallerService.BuildRemnantDirectorySearchTerms(programName, publisher);
+        var searchTerms = UninstallerService.BuildIdentitySearchTerms(programName, publisher);
         if (searchTerms.Count == 0) return results;
 
         await Task.Run(() =>
@@ -191,11 +191,12 @@ public static class RegistryScannerService
         if (string.IsNullOrWhiteSpace(displayName))
             return results;
 
-        var searchTerms = UninstallerService.BuildRemnantDirectorySearchTerms(displayName, publisher);
+        var searchTerms = UninstallerService.BuildIdentitySearchTerms(displayName, publisher);
         if (searchTerms.Count == 0)
             return results;
 
-        var installDir = Helpers.PathSafety.Normalize(installLocation);
+        // A badly authored "C:\Program Files" location would claim every program under it.
+        var installDir = LeftoverOwnershipEvaluator.UsableLocation(installLocation);
 
         await Task.Run(() =>
         {
@@ -706,8 +707,7 @@ public static class RegistryScannerService
     }
 
     /// <summary>
-    /// Conservative value matcher: exact normalized hit, or any ≥4-char letter-bearing
-    /// segment of the search terms appearing as a substring of the normalized text.
+    /// Conservative value matcher (see <see cref="UninstallerService.MatchesAnySearchTerm"/>).
     /// When <paramref name="installPathRequired"/> is true the match additionally
     /// requires the text to contain the install-location substring.
     /// </summary>
@@ -715,43 +715,22 @@ public static class RegistryScannerService
         string? text, HashSet<string> searchTerms,
         bool installPathRequired, string? installDir)
     {
-        if (string.IsNullOrWhiteSpace(text) || searchTerms.Count == 0)
-            return false;
-
-        var normalized = UninstallerService.NormalizeForTrace(text);
-        if (string.IsNullOrEmpty(normalized))
-            return false;
-
-        bool nameHit = searchTerms.Contains(normalized) ||
-            searchTerms.Any(term => term.Length >= 4 &&
-                term.Any(char.IsLetter) &&
-                normalized.Contains(term, StringComparison.OrdinalIgnoreCase));
-
-        if (!nameHit)
-        {
-            // Segment fallback: split the *text* into segments and match each
-            // ≥4-char segment against the terms' normalized segments.
-            var textSegments = UninstallerService.SplitForTrace(text);
-            var termSegments = searchTerms
-                .SelectMany(UninstallerService.SplitForTrace)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-            nameHit = textSegments.Any(seg =>
-                seg.Length >= 4 && seg.Any(char.IsLetter) && termSegments.Contains(seg));
-        }
-
-        if (!nameHit)
+        if (string.IsNullOrWhiteSpace(text) ||
+            !UninstallerService.MatchesAnySearchTerm(text, searchTerms))
             return false;
 
         return !installPathRequired || PathContainsInstallDir(text, installDir);
     }
 
-    private static bool PathContainsInstallDir(string? text, string? installDir)
+    internal static bool PathContainsInstallDir(string? text, string? installDir)
     {
         if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(installDir))
             return false;
 
-        return text.Contains(installDir, StringComparison.OrdinalIgnoreCase);
+        // The folder must end there: "...\Acme" is not inside "...\Acme Tools".
+        return System.Text.RegularExpressions.Regex.IsMatch(text,
+            System.Text.RegularExpressions.Regex.Escape(installDir.TrimEnd('\\')) + @"(?=$|[\\"",;])",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
     }
 
     private static void TryAddTraceHit(

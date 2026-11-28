@@ -14,5 +14,12 @@ public partial class DashboardView : UserControl
             if (DataContext is ViewModels.MainViewModel vm)
                 vm.PrimeDashboardCommand.Execute(null);
         };
+
+        // Live resource sampling runs only while the dashboard is on screen.
+        IsVisibleChanged += (_, e) =>
+        {
+            if (DataContext is ViewModels.MainViewModel vm)
+                vm.SetDashboardLive((bool)e.NewValue);
+        };
     }
 }

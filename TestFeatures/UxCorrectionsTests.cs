@@ -501,6 +501,42 @@ public static class UxCorrectionsTests
 
             Check(headers.Skip(1).All(h => { var b = FindFirst<Button>(h); return b == null || b.ActualWidth <= h.ActualWidth + 0.5; }),
                 "No header button is wider than its column (headers are not clipped)");
+
+            // Busiest toolbar at the narrowest page: minimum window width minus the 260px sidebar.
+            _step = "toolbar";
+            vm.SetExperienceMode(true);
+            vm.SelectedCount = 1;
+            vm.CanCancel = true;
+            view.Width = 840;
+            view.HorizontalAlignment = HorizontalAlignment.Left;
+            window.UpdateLayout();
+
+            var search = FindFirst<TextBox>(view);
+            var toolbar = (Grid)search.Parent;
+            var items = toolbar.Children.OfType<FrameworkElement>().Where(c => c.IsVisible)
+                .Select(c => new Rect(c.TransformToAncestor(view).Transform(new Point(0, 0)), c.RenderSize))
+                .OrderBy(r => r.X).ToList();
+            Check(items.Count == 7 && items[^1].Right <= view.ActualWidth && search.ActualWidth >= 120,
+                $"All toolbar controls fit at the minimum width (search {search.ActualWidth:F0}px, right edge {items[^1].Right:F0})");
+            Check(items.Zip(items.Skip(1), (a, b) => a.Right <= b.Left + 0.5).All(ok => ok),
+                "No toolbar control overlaps another");
+
+            var shot = Environment.GetEnvironmentVariable("AURA_SHOT");
+            if (shot != null)
+            {
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                    (int)view.ActualWidth + 64, 300, 96, 96, PixelFormats.Pbgra32);
+                var backdrop = new DrawingVisual();
+                using (var dc = backdrop.RenderOpen())
+                    dc.DrawRectangle((Brush)Application.Current.FindResource("AuraBackground"), null,
+                        new Rect(0, 0, bitmap.PixelWidth, bitmap.PixelHeight));
+                bitmap.Render(backdrop);
+                bitmap.Render(view);
+                var png = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using var file = System.IO.File.Create(shot);
+                png.Save(file);
+            }
         }
         finally
         {

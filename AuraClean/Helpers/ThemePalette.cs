@@ -100,29 +100,58 @@ public static class ColorMix
         (byte)Math.Round(Math.Clamp((a * weightA + b * weightB) / alpha, 0, 255));
 }
 
-/// <summary>Base tokens of one theme (OpenEval <c>tokens.css</c>).</summary>
+/// <summary>
+/// A status hue at the three strengths the design uses: <see cref="Text"/> for the label, and the
+/// pill's <see cref="Fill"/> and <see cref="Line"/> (dark: Tailwind 950/40 and 900/40; light: 50 and 200).
+/// </summary>
+public sealed record ToneScale(Rgba Text, Rgba Fill, Rgba Line);
+
+/// <summary>
+/// Base tokens of one theme. Dark is Mission Control's palette verbatim (tailwind.config.js and
+/// DESIGN.md): near-black layers base → surface → card → card-hover, hairline borders, and color
+/// reserved for meaning, shown as a tint of its own hue (text on a 15% fill inside a 40% border).
+/// Light has no Mission Control original; it carries the same roles on zinc neutrals.
+/// <see cref="OnAccent"/> is the ink on an accent (tinted) fill.
+/// </summary>
 public sealed record ThemeTokens(
-    Rgba Bg, Rgba BgSubtle, Rgba BgElev,
-    Rgba Bd, Rgba BdSubtle,
+    Rgba Bg, Rgba Surface, Rgba Card, Rgba CardHover,
+    Rgba Bd, Rgba BdSubtle, Rgba BdStrong, Rgba BdStronger,
     Rgba Fg, Rgba FgMuted, Rgba FgDim,
-    Rgba Accent, Rgba AccentSoft,
-    Rgba Info, Rgba Ok, Rgba Warn, Rgba Err,
+    Rgba Accent, Rgba OnAccent,
+    Rgba Info, Rgba Ok, Rgba Warn, Rgba Err, Rgba Violet, Rgba Teal, Rgba Sky,
+    ToneScale AccentTone, ToneScale OkTone, ToneScale WarnTone, ToneScale ErrTone,
     Rgba Shadow)
 {
+    private static Rgba P(string hex) => Rgba.Parse(hex);
+
+    // Dark pill fills/lines are Tailwind 950 at 40% and 900 at 40%, exactly as Mission Control's pills.
+    private static ToneScale DarkTone(string text, string c950, string c900) =>
+        new(P(text), ColorMix.Fade(P(c950), 40), ColorMix.Fade(P(c900), 40));
+
     public static readonly ThemeTokens Dark = new(
-        Bg: Rgba.Parse("#0A0A0B"), BgSubtle: Rgba.Parse("#111113"), BgElev: Rgba.Parse("#16161A"),
-        Bd: Rgba.Parse("#26262B"), BdSubtle: Rgba.Parse("#1D1D22"),
-        Fg: Rgba.Parse("#E8E8EA"), FgMuted: Rgba.Parse("#8B8B94"), FgDim: Rgba.Parse("#82828C"),
-        Accent: Rgba.Parse("#7C5CFF"), AccentSoft: Rgba.Parse("#A78BFF"),
-        Info: Rgba.Parse("#64C8C0"), Ok: Rgba.Parse("#3FB950"), Warn: Rgba.Parse("#D29922"), Err: Rgba.Parse("#F85149"),
+        Bg: P("#0B0B0D"), Surface: P("#0F0F12"), Card: P("#141417"), CardHover: P("#1A1A1E"),
+        Bd: P("#1E1E24"), BdSubtle: P("#17171C"), BdStrong: P("#2A2A32"), BdStronger: P("#3A3A46"),
+        Fg: P("#E4E4E8"), FgMuted: P("#7A7A8A"), FgDim: P("#4A4A58"),
+        Accent: P("#60A5FA"), OnAccent: P("#60A5FA"),
+        Info: P("#60A5FA"), Ok: P("#4ADE80"), Warn: P("#FBBF24"), Err: P("#F87171"),
+        Violet: P("#A78BFA"), Teal: P("#2DD4BF"), Sky: P("#38BDF8"),
+        AccentTone: DarkTone("#93C5FD", "#172554", "#1E3A8A"),
+        OkTone: DarkTone("#4ADE80", "#052E16", "#14532D"),
+        WarnTone: DarkTone("#FCD34D", "#451A03", "#78350F"),
+        ErrTone: DarkTone("#F87171", "#450A0A", "#7F1D1D"),
         Shadow: new Rgba(0, 0, 0, 46));
 
     public static readonly ThemeTokens Light = new(
-        Bg: Rgba.Parse("#FFFFFF"), BgSubtle: Rgba.Parse("#F6F6F8"), BgElev: Rgba.Parse("#ECECF0"),
-        Bd: Rgba.Parse("#D1D1D6"), BdSubtle: Rgba.Parse("#E0E0E5"),
-        Fg: Rgba.Parse("#1A1A1F"), FgMuted: Rgba.Parse("#5C5C66"), FgDim: Rgba.Parse("#63636D"),
-        Accent: Rgba.Parse("#7C5CFF"), AccentSoft: Rgba.Parse("#6344E6"),
-        Info: Rgba.Parse("#096C68"), Ok: Rgba.Parse("#1A7F37"), Warn: Rgba.Parse("#855800"), Err: Rgba.Parse("#CF222E"),
+        Bg: P("#F4F4F5"), Surface: P("#FAFAFA"), Card: P("#FFFFFF"), CardHover: P("#F0F0F3"),
+        Bd: P("#E4E4E7"), BdSubtle: P("#ECECEF"), BdStrong: P("#D4D4D8"), BdStronger: P("#A1A1AA"),
+        Fg: P("#18181B"), FgMuted: P("#52525B"), FgDim: P("#71717A"),
+        Accent: P("#1D4ED8"), OnAccent: P("#1D4ED8"),
+        Info: P("#1D4ED8"), Ok: P("#15803D"), Warn: P("#B45309"), Err: P("#B91C1C"),
+        Violet: P("#6D28D9"), Teal: P("#0F766E"), Sky: P("#0369A1"),
+        AccentTone: new(P("#1D4ED8"), P("#EFF6FF"), P("#BFDBFE")),
+        OkTone: new(P("#15803D"), P("#F0FDF4"), P("#BBF7D0")),
+        WarnTone: new(P("#B45309"), P("#FFFBEB"), P("#FDE68A")),
+        ErrTone: new(P("#B91C1C"), P("#FEF2F2"), P("#FECACA")),
         Shadow: new Rgba(0, 0, 0, 20));
 }
 
@@ -133,9 +162,8 @@ public sealed record ThemeResourceSet(
     IReadOnlyDictionary<string, Rgba[]> Gradients);
 
 /// <summary>
-/// Expands <see cref="ThemeTokens"/> into AuraClean's resource keys: the design system's derived
-/// surfaces (card, shell, hover, active, tone tints) plus the legacy keys existing views consume,
-/// and MaterialDesign's own brushes so its controls match.
+/// Expands <see cref="ThemeTokens"/> into AuraClean's resource keys (surfaces, tinted tone fills,
+/// pills, legacy keys existing views consume) and MaterialDesign's own brushes so its controls match.
 /// </summary>
 public static class ThemePalette
 {
@@ -143,42 +171,32 @@ public static class ThemePalette
 
     public static ThemeResourceSet Build(ThemeTokens t)
     {
-        static Rgba M(Rgba a, double p, Rgba b) => ColorMix.Mix(a, p, b);
+        static Rgba F(Rgba c, double p) => ColorMix.Fade(c, p);
 
-        var cardBg = M(t.BgSubtle, 94, t.Bg);
-        var cardBd = M(t.Bd, 88, t.FgDim);
-        var shellBg = M(t.BgSubtle, 92, t.Bg);
-        var hoverBg = M(t.BgElev, 82, t.BgSubtle);
-        var hoverBd = M(t.Bd, 80, t.FgDim);
-        var activeBg = M(t.Accent, 14, t.BgSubtle);
-        var activeBd = M(t.Accent, 24, t.Bd);
-        var rowHover = M(t.BgElev, 66, t.BgSubtle);
-        // Body text sits one step below headings (AuraTextBright) so titles stand out from content.
-        var bodyText = M(t.Fg, 78, t.FgMuted);
-
-        Rgba Tint(Rgba tone) => M(tone, 10, t.BgSubtle);
-        Rgba Line(Rgba tone) => M(tone, 38, t.Bd);
-        Rgba Strong(Rgba tone) => M(tone, 14, t.BgSubtle);
+        // The glow: a hue's text on a 15% fill of itself inside a 40% border; 25% on hover.
+        static Rgba Tint(Rgba tone) => F(tone, 15);
+        static Rgba Line(Rgba tone) => F(tone, 40);
+        static Rgba Strong(Rgba tone) => F(tone, 25);
 
         var colors = new Dictionary<string, Rgba>
         {
             ["AuraBgColor"] = t.Bg,
-            ["AuraSurfaceColor"] = cardBg,
-            ["AuraSurfaceLightColor"] = t.BgElev,
-            ["AuraSurfaceElevatedColor"] = t.BdSubtle,
-            ["AuraVioletColor"] = t.Accent,
-            ["AuraVioletDarkColor"] = t.Accent,
-            ["AuraVioletLightColor"] = t.AccentSoft,
+            ["AuraSurfaceColor"] = t.Card,
+            ["AuraSurfaceLightColor"] = t.CardHover,
+            ["AuraSurfaceElevatedColor"] = t.CardHover,
+            ["AuraVioletColor"] = t.Violet,
+            ["AuraVioletDarkColor"] = t.Violet,
+            ["AuraVioletLightColor"] = t.Violet,
             ["AuraAccentColor"] = t.Accent,
-            ["AuraAccentSoftColor"] = t.AccentSoft,
-            ["AuraCyanColor"] = t.Info,
+            ["AuraAccentSoftColor"] = t.Accent,
+            ["AuraCyanColor"] = t.Teal,
             ["AuraBlueColor"] = t.Info,
             ["AuraMintColor"] = t.Ok,
             ["AuraAmberColor"] = t.Warn,
             ["AuraCoralColor"] = t.Err,
             ["AuraCriticalColor"] = t.Err,
             ["AuraTextBrightColor"] = t.Fg,
-            ["AuraTextColor"] = bodyText,
+            ["AuraTextColor"] = t.Fg,
             ["AuraTextDimColor"] = t.FgMuted,
             ["AuraTextMutedColor"] = t.FgDim,
             ["AuraBorderColor"] = t.Bd,
@@ -188,131 +206,150 @@ public static class ThemePalette
 
         var brushes = new Dictionary<string, Rgba>
         {
-            // Surfaces
+            // Surfaces: base < surface (shell) < card < card-hover (active)
             ["AuraBackground"] = t.Bg,
-            ["AuraBgSubtle"] = t.BgSubtle,
-            ["AuraBgElev"] = t.BgElev,
-            ["AuraSurface"] = cardBg,
-            ["AuraSurfaceLight"] = t.BgElev,
-            ["AuraSurfaceElevated"] = t.BdSubtle,
-            ["AuraCardBackground"] = cardBg,
-            ["AuraCardBorder"] = cardBd,
-            ["AuraCardHoverBorder"] = M(t.Accent, 42, t.Bd),
-            ["AuraShellBackground"] = shellBg,
-            ["AuraHoverBackground"] = hoverBg,
-            ["AuraHoverBorder"] = hoverBd,
-            ["AuraActiveBackground"] = activeBg,
-            ["AuraActiveBorder"] = activeBd,
+            ["AuraBgSubtle"] = t.Surface,
+            ["AuraBgElev"] = t.CardHover,
+            ["AuraSurface"] = t.Card,
+            ["AuraSurfaceLight"] = t.CardHover,
+            ["AuraSurfaceElevated"] = t.CardHover,
+            ["AuraCardBackground"] = t.Card,
+            ["AuraCardBorder"] = t.Bd,
+            ["AuraCardHoverBorder"] = t.BdStrong,
+            ["AuraShellBackground"] = t.Surface,
+            ["AuraHoverBackground"] = t.Card,
+            ["AuraHoverBorder"] = t.BdStrong,
+            ["AuraActiveBackground"] = t.CardHover,
+            ["AuraActiveBorder"] = t.Bd,
             ["AuraInputBackground"] = t.Bg,
-            ["AuraFocusRing"] = ColorMix.Fade(t.Accent, 12),
-            ["AuraSelection"] = M(t.Accent, 28, t.Bg),
-            ["AuraRowHover"] = rowHover,
-            ["AuraRowDivider"] = ColorMix.Fade(t.Bd, 68),
-            ["AuraTableHeader"] = M(t.BgSubtle, 96, t.Bg),
-            ["AuraStatBackground"] = ColorMix.Fade(t.Bg, 54),
-            ["AuraStatBorder"] = ColorMix.Fade(t.Bd, 72),
-            ["AuraPageIconBackground"] = M(t.Accent, 10, t.BgSubtle),
-            ["AuraPageIconBorder"] = M(t.Accent, 24, t.BdSubtle),
-            ["AuraLinkBorder"] = M(t.Accent, 40, t.Bd),
-            ["AuraSelectedBackground"] = M(t.Accent, 6, t.Bg),
-            // Secondary buttons: filled surface + visible border so they read as clickable
-            ["AuraButtonBackground"] = t.BgElev,
-            ["AuraButtonHoverBackground"] = M(t.Fg, 10, t.BgElev),
-            ["AuraButtonBorder"] = hoverBd,
-            ["AuraButtonHoverBorder"] = M(t.FgDim, 60, t.Bd),
+            ["AuraFocusRing"] = F(t.Accent, 50),
+            ["AuraSelection"] = F(t.Accent, 30),
+            ["AuraRowHover"] = t.CardHover,
+            ["AuraRowDivider"] = t.Bd,
+            ["AuraTableHeader"] = t.Card,
+            ["AuraStatBackground"] = t.Card,
+            ["AuraStatBorder"] = t.Bd,
+            ["AuraPageIconBackground"] = Rgba.Transparent,
+            ["AuraPageIconBorder"] = Rgba.Transparent,
+            ["AuraOnAccent"] = t.OnAccent,
+            ["AuraCheckBorder"] = t.FgDim,
+            ["AuraLinkBorder"] = Line(t.Accent),
+            ["AuraSelectedBackground"] = F(t.Accent, 8),
 
-            // Group headers (expanders): accent-tinted band above the rows they own
-            ["AuraGroupHeaderBackground"] = M(t.Accent, 8, t.BgElev),
-            ["AuraGroupHeaderHover"] = M(t.Accent, 14, t.BgElev),
+            // Neutral buttons: card fill, hairline, secondary text (bright on hover)
+            ["AuraButtonBackground"] = t.Card,
+            ["AuraButtonHoverBackground"] = t.CardHover,
+            ["AuraButtonBorder"] = t.Bd,
+            ["AuraButtonHoverBorder"] = t.BdStrong,
 
-            // Tone buttons: stronger tone fill on hover
-            ["AuraAccentStrong"] = M(t.Accent, 18, t.BgSubtle),
-            ["AuraOkStrong"] = M(t.Ok, 18, t.BgSubtle),
-            ["AuraWarnStrong"] = M(t.Warn, 18, t.BgSubtle),
-            ["AuraErrStrong"] = M(t.Err, 18, t.BgSubtle),
-            ["AuraInfoStrong"] = M(t.Info, 18, t.BgSubtle),
+            ["AuraGroupHeaderBackground"] = t.Card,
+            ["AuraGroupHeaderHover"] = t.CardHover,
 
-            // Tags (status labels): tone text pulled toward the foreground so it stays AA on the
-            // tag's 18% tone fill in both themes.
-            ["AuraAccentTagText"] = M(t.AccentSoft, 78, t.Fg),
-            ["AuraOkTagText"] = M(t.Ok, 78, t.Fg),
-            ["AuraWarnTagText"] = M(t.Warn, 78, t.Fg),
-            ["AuraErrTagText"] = M(t.Err, 78, t.Fg),
-            ["AuraInfoTagText"] = M(t.Info, 78, t.Fg),
+            // Tinted (glow) buttons
+            ["AuraAccentTint"] = Tint(t.Accent),
+            ["AuraAccentLine"] = Line(t.Accent),
+            ["AuraAccentStrong"] = Strong(t.Accent),
+            ["AuraOkTint"] = Tint(t.Ok),
+            ["AuraOkLine"] = Line(t.Ok),
+            ["AuraOkStrong"] = Strong(t.Ok),
+            ["AuraWarnTint"] = Tint(t.Warn),
+            ["AuraWarnLine"] = Line(t.Warn),
+            ["AuraWarnStrong"] = Strong(t.Warn),
+            ["AuraErrTint"] = Tint(t.Err),
+            ["AuraErrLine"] = Line(t.Err),
+            ["AuraErrStrong"] = Strong(t.Err),
+            ["AuraInfoTint"] = Tint(t.Info),
+            ["AuraInfoLine"] = Line(t.Info),
+            ["AuraInfoStrong"] = Strong(t.Info),
+            ["AuraVioletTint"] = Tint(t.Violet),
+            ["AuraVioletLine"] = Line(t.Violet),
+            ["AuraVioletStrong"] = Strong(t.Violet),
 
-            ["AuraSegmentBorder"] = M(t.Bd, 86, t.FgDim),
-            ["AuraSegmentHoverBorder"] = M(t.Bd, 82, t.FgDim),
-            ["AuraSegmentHoverBackground"] = M(t.BgElev, 78, t.BgSubtle),
-            ["AuraSegmentActiveBorder"] = M(t.Accent, 48, t.Bd),
-            ["AuraSegmentActiveBackground"] = M(t.Accent, 11, t.BgSubtle),
-            ["AuraWarnBannerBackground"] = M(t.Warn, 8, t.BgSubtle),
-            ["AuraWarnBannerBorder"] = M(t.Warn, 42, t.BdSubtle),
-            ["AuraErrBannerBackground"] = M(t.Err, 8, t.BgSubtle),
-            ["AuraErrBannerBorder"] = M(t.Err, 42, t.BdSubtle),
-            ["AuraPrimaryHoverOverlay"] = ColorMix.Fade(t.Bg, 10),
-            ["AuraScrollThumb"] = t.Bd,
-            ["AuraScrollThumbHover"] = t.FgDim,
+            // Pills: tone text on the 950/40 fill inside a 900/40 line
+            ["AuraAccentTagText"] = t.AccentTone.Text,
+            ["AuraAccentPillFill"] = t.AccentTone.Fill,
+            ["AuraAccentPillLine"] = t.AccentTone.Line,
+            ["AuraOkTagText"] = t.OkTone.Text,
+            ["AuraOkPillFill"] = t.OkTone.Fill,
+            ["AuraOkPillLine"] = t.OkTone.Line,
+            ["AuraWarnTagText"] = t.WarnTone.Text,
+            ["AuraWarnPillFill"] = t.WarnTone.Fill,
+            ["AuraWarnPillLine"] = t.WarnTone.Line,
+            ["AuraErrTagText"] = t.ErrTone.Text,
+            ["AuraErrPillFill"] = t.ErrTone.Fill,
+            ["AuraErrPillLine"] = t.ErrTone.Line,
+            ["AuraInfoTagText"] = t.AccentTone.Text,
+            ["AuraInfoPillFill"] = t.AccentTone.Fill,
+            ["AuraInfoPillLine"] = t.AccentTone.Line,
 
-            // Text
+            // Segmented control / filter chips: the selected chip glows in the accent
+            ["AuraSegmentBorder"] = t.Bd,
+            ["AuraSegmentHoverBorder"] = t.BdStrong,
+            ["AuraSegmentHoverBackground"] = t.Card,
+            ["AuraSegmentActiveBorder"] = Line(t.Accent),
+            ["AuraSegmentActiveBackground"] = Tint(t.Accent),
+
+            // Banners (toast recipe: 950 fill, 900 line)
+            ["AuraWarnBannerBackground"] = t.WarnTone.Fill,
+            ["AuraWarnBannerBorder"] = t.WarnTone.Line,
+            ["AuraErrBannerBackground"] = t.ErrTone.Fill,
+            ["AuraErrBannerBorder"] = t.ErrTone.Line,
+            ["AuraPrimaryHoverOverlay"] = F(t.Accent, 10),
+            ["AuraScrollThumb"] = t.BdStrong,
+            ["AuraScrollThumbHover"] = t.BdStronger,
+
+            // Text: primary / secondary / muted (muted is Mission Control's recessive label gray)
             ["AuraTextBright"] = t.Fg,
-            ["AuraTextPrimary"] = bodyText,
+            ["AuraTextPrimary"] = t.Fg,
             ["AuraTextSecondary"] = t.FgMuted,
             ["AuraTextMuted"] = t.FgDim,
 
-            // Borders
             ["AuraBorder"] = t.Bd,
             ["AuraBorderSubtle"] = t.BdSubtle,
 
-            // Accent: fills use Accent, text and icons use AccentSoft (contrast-safe in both themes)
+            // Accents: blue = info / links / selection, purple = extras, teal = knowledge
             ["AuraAccent"] = t.Accent,
-            ["AuraAccentSoft"] = t.AccentSoft,
-            ["AuraAccentPurple"] = t.AccentSoft,
-            ["AuraAccentLight"] = t.AccentSoft,
-
-            // Semantic tones
+            ["AuraAccentSoft"] = t.Accent,
+            ["AuraAccentPurple"] = t.Violet,
+            ["AuraAccentLight"] = t.Accent,
             ["AuraOk"] = t.Ok,
             ["AuraWarn"] = t.Warn,
             ["AuraErr"] = t.Err,
             ["AuraInfo"] = t.Info,
-            ["AuraAccentTeal"] = t.Info,
+            ["AuraAccentTeal"] = t.Teal,
             ["AuraSuccess"] = t.Ok,
             ["AuraAmber"] = t.Warn,
             ["AuraWarning"] = t.Warn,
             ["AuraDanger"] = t.Err,
             ["AuraCritical"] = t.Err,
 
-            // Status pill tints (fill) and lines (border)
-            ["AuraAccentTint"] = M(t.Accent, 10, t.BgSubtle),
-            ["AuraAccentLine"] = M(t.Accent, 38, t.Bd),
-            ["AuraOkTint"] = Tint(t.Ok),
-            ["AuraOkLine"] = Line(t.Ok),
-            ["AuraWarnTint"] = Tint(t.Warn),
-            ["AuraWarnLine"] = Line(t.Warn),
-            ["AuraErrTint"] = Tint(t.Err),
-            ["AuraErrLine"] = Line(t.Err),
-            ["AuraInfoTint"] = Tint(t.Info),
-            ["AuraInfoLine"] = Line(t.Info),
+            // Named hues for per-item coloring (dashboard stat and info icons)
+            ["AuraHueCoral"] = t.Err,
+            ["AuraHueSky"] = t.Sky,
+            ["AuraHueMint"] = t.Ok,
+            ["AuraHueAmber"] = t.Warn,
+            ["AuraHueViolet"] = t.Violet,
 
             // Legacy overlay, badge and severity keys used by existing views
-            ["AuraAccentPurpleSemi"] = M(t.Accent, 10, t.BgSubtle),
-            ["AuraAccentTealSemi"] = Tint(t.Info),
+            ["AuraAccentPurpleSemi"] = Tint(t.Violet),
+            ["AuraAccentTealSemi"] = Tint(t.Teal),
             ["AuraAmberSemi"] = Tint(t.Warn),
             ["AuraCoralSemi"] = Tint(t.Err),
-            ["AuraIconBadgeBg"] = M(t.Accent, 10, t.BgSubtle),
-            ["AuraNeutralBadge"] = t.BgElev,
-            ["AuraOverlayLight"] = hoverBg,
-            ["AuraOverlaySubtle"] = ColorMix.Fade(t.BgElev, 66),
-            ["AuraOverlayFaint"] = ColorMix.Fade(t.BgElev, 58),
-            ["AuraTrackBg"] = t.BgElev,
-            ["AuraSuccessBadge"] = Tint(t.Ok),
-            ["AuraSuccessTint"] = Tint(t.Ok),
-            ["AuraWarningBadge"] = Tint(t.Warn),
-            ["AuraCriticalBadge"] = Tint(t.Err),
-            ["AuraInfoBadge"] = Tint(t.Info),
-            ["AuraAccentPurpleBadge"] = M(t.Accent, 10, t.BgSubtle),
-            ["AuraAccentTealBadge"] = Tint(t.Info),
-            ["AuraAmberBadge"] = Tint(t.Warn),
-            ["AuraBlueBadge"] = Tint(t.Info),
+            ["AuraIconBadgeBg"] = t.Card,
+            ["AuraNeutralBadge"] = t.CardHover,
+            ["AuraOverlayLight"] = t.CardHover,
+            ["AuraOverlaySubtle"] = F(t.CardHover, 66),
+            ["AuraOverlayFaint"] = F(t.Card, 60),
+            ["AuraTrackBg"] = t.CardHover,
+            ["AuraSuccessBadge"] = t.OkTone.Fill,
+            ["AuraSuccessTint"] = t.OkTone.Fill,
+            ["AuraWarningBadge"] = t.WarnTone.Fill,
+            ["AuraCriticalBadge"] = t.ErrTone.Fill,
+            ["AuraInfoBadge"] = t.AccentTone.Fill,
+            ["AuraAccentPurpleBadge"] = Tint(t.Violet),
+            ["AuraAccentTealBadge"] = Tint(t.Teal),
+            ["AuraAmberBadge"] = t.WarnTone.Fill,
+            ["AuraBlueBadge"] = t.AccentTone.Fill,
             ["AuraCriticalSeverity"] = Strong(t.Err),
             ["AuraCoralSeverity"] = Strong(t.Err),
             ["AuraAmberSeverity"] = Strong(t.Warn),
@@ -325,57 +362,58 @@ public static class ThemePalette
             ["MaterialDesignBody"] = t.Fg,
             ["MaterialDesign.Brush.ForegroundLight"] = t.FgMuted,
             ["MaterialDesignBodyLight"] = t.FgMuted,
-            ["MaterialDesign.Brush.Card.Background"] = cardBg,
-            ["MaterialDesignCardBackground"] = cardBg,
-            ["MaterialDesign.Brush.Card.Border"] = cardBd,
-            ["MaterialDesign.Brush.ToolTip.Background"] = t.BgElev,
-            ["MaterialDesignToolTipBackground"] = t.BgElev,
-            ["MaterialDesign.Brush.Separator.Background"] = t.BdSubtle,
-            ["MaterialDesignDivider"] = t.BdSubtle,
+            ["MaterialDesign.Brush.Card.Background"] = t.Card,
+            ["MaterialDesignCardBackground"] = t.Card,
+            ["MaterialDesign.Brush.Card.Border"] = t.Bd,
+            ["MaterialDesign.Brush.ToolTip.Background"] = t.CardHover,
+            ["MaterialDesignToolTipBackground"] = t.CardHover,
+            ["MaterialDesign.Brush.Separator.Background"] = t.Bd,
+            ["MaterialDesignDivider"] = t.Bd,
             ["MaterialDesign.Brush.TextBox.Border"] = t.Bd,
             ["MaterialDesignTextBoxBorder"] = t.Bd,
             ["MaterialDesign.Brush.TextBox.OutlineBorder"] = t.Bd,
             ["MaterialDesign.Brush.TextBox.OutlineInactiveBorder"] = t.Bd,
-            ["MaterialDesign.Brush.TextBox.HoverBorder"] = hoverBd,
-            ["MaterialDesign.Brush.TextBox.HoverBackground"] = hoverBg,
+            ["MaterialDesign.Brush.TextBox.HoverBorder"] = t.BdStrong,
+            ["MaterialDesign.Brush.TextBox.HoverBackground"] = t.Card,
             ["MaterialDesign.Brush.TextBox.FilledBackground"] = t.Bg,
             ["MaterialDesign.Brush.ComboBox.Border"] = t.Bd,
             ["MaterialDesign.Brush.ComboBox.OutlineBorder"] = t.Bd,
             ["MaterialDesign.Brush.ComboBox.OutlineInactiveBorder"] = t.Bd,
-            ["MaterialDesign.Brush.ComboBox.HoverBorder"] = hoverBd,
-            ["MaterialDesign.Brush.ComboBox.HoverBackground"] = hoverBg,
+            ["MaterialDesign.Brush.ComboBox.HoverBorder"] = t.BdStrong,
+            ["MaterialDesign.Brush.ComboBox.HoverBackground"] = t.Card,
             ["MaterialDesign.Brush.ComboBox.FilledBackground"] = t.Bg,
-            ["MaterialDesign.Brush.ComboBox.Popup.DarkBackground"] = t.BgSubtle,
-            ["MaterialDesign.Brush.ComboBox.Popup.LightBackground"] = t.BgSubtle,
+            ["MaterialDesign.Brush.ComboBox.Popup.DarkBackground"] = t.Surface,
+            ["MaterialDesign.Brush.ComboBox.Popup.LightBackground"] = t.Surface,
             ["MaterialDesign.Brush.ComboBox.Popup.DarkForeground"] = t.Fg,
             ["MaterialDesign.Brush.ComboBox.Popup.LightForeground"] = t.Fg,
-            ["MaterialDesign.Brush.ListView.Hover"] = rowHover,
-            ["MaterialDesign.Brush.ListView.Selected"] = activeBg,
-            ["MaterialDesign.Brush.ListView.Separator"] = ColorMix.Fade(t.Bd, 68),
-            ["MaterialDesign.Brush.ListBoxItem.Selected"] = activeBg,
-            ["MaterialDesign.Brush.DataGrid.RowHoverBackground"] = rowHover,
-            ["MaterialDesign.Brush.DataGrid.Selected"] = activeBg,
-            ["MaterialDesign.Brush.DataGrid.Border"] = t.BdSubtle,
-            ["MaterialDesign.Brush.DataGrid.ColumnHeaderForeground"] = t.FgDim,
+            ["MaterialDesign.Brush.ListView.Hover"] = t.CardHover,
+            ["MaterialDesign.Brush.ListView.Selected"] = t.CardHover,
+            ["MaterialDesign.Brush.ListView.Separator"] = t.Bd,
+            ["MaterialDesign.Brush.ListBoxItem.Selected"] = t.CardHover,
+            ["MaterialDesign.Brush.DataGrid.RowHoverBackground"] = t.CardHover,
+            ["MaterialDesign.Brush.DataGrid.Selected"] = t.CardHover,
+            ["MaterialDesign.Brush.DataGrid.Border"] = t.Bd,
+            ["MaterialDesign.Brush.DataGrid.ColumnHeaderForeground"] = t.FgMuted,
             ["MaterialDesign.Brush.CheckBox.Off"] = t.FgDim,
-            ["MaterialDesign.Brush.CheckBox.UncheckedBorder"] = t.Bd,
-            ["MaterialDesign.Brush.ToggleButton.Switch.TrackOffBackground"] = t.Bd,
-            ["MaterialDesign.Brush.ScrollBar.Foreground"] = t.Bd,
-            ["MaterialDesign.Brush.Chip.Background"] = t.BgElev,
+            ["MaterialDesign.Brush.CheckBox.UncheckedBorder"] = t.FgDim,
+            ["MaterialDesign.Brush.ToggleButton.Switch.TrackOffBackground"] = t.BdStrong,
+            ["MaterialDesign.Brush.ScrollBar.Foreground"] = t.BdStrong,
+            ["MaterialDesign.Brush.Chip.Background"] = t.Card,
             ["MaterialDesign.Brush.Chip.OutlineBorder"] = t.Bd,
             ["MaterialDesign.Brush.ValidationError"] = t.Err,
             ["MaterialDesignValidationErrorBrush"] = t.Err,
         };
 
+        // Flat everywhere: Mission Control forbids gradients and glows as decoration.
         var gradients = new Dictionary<string, Rgba[]>
         {
-            ["AuraGradientAccent"] = [t.Accent, t.AccentSoft],
-            ["AuraGradientVertical"] = [t.Accent, t.AccentSoft],
-            ["AuraGradientHorizontal"] = [t.Accent, t.AccentSoft],
+            ["AuraGradientAccent"] = [t.Accent, t.Accent],
+            ["AuraGradientVertical"] = [t.Accent, t.Accent],
+            ["AuraGradientHorizontal"] = [t.Accent, t.Accent],
             ["AuraGradientWarm"] = [t.Err, t.Warn],
-            ["AuraSidebarGradient"] = [shellBg, shellBg],
-            ["AuraGradientScoreCard"] = [cardBg, cardBg, cardBg],
-            ["AuraGradientLogo"] = [t.Fg, t.AccentSoft],
+            ["AuraSidebarGradient"] = [t.Surface, t.Surface],
+            ["AuraGradientScoreCard"] = [t.Card, t.Card, t.Card],
+            ["AuraGradientLogo"] = [t.Fg, t.Fg],
             ["AuraGlowViolet"] = [Rgba.Transparent, Rgba.Transparent, Rgba.Transparent],
             ["AuraGlowHero"] = [Rgba.Transparent, Rgba.Transparent, Rgba.Transparent],
         };

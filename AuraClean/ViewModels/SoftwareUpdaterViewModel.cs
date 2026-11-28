@@ -11,10 +11,17 @@ public partial class SoftwareUpdaterViewModel : ObservableObject
 {
     private readonly object _programsLock = new();
 
-    [ObservableProperty] private bool _isBusy;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanUpdate))]
+    private bool _isBusy;
     [ObservableProperty] private string _statusMessage = "Ready to check for software updates.";
     [ObservableProperty] private bool _isWingetAvailable;
-    [ObservableProperty] private int _outdatedCount;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanUpdate))]
+    private int _outdatedCount;
+
+    /// <summary>Update Selected only makes sense once a check has found something outdated.</summary>
+    public bool CanUpdate => !IsBusy && OutdatedCount > 0;
     [ObservableProperty] private bool _hasScanned;
 
     public ObservableCollection<UpdatableEntry> Programs { get; } = [];

@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraClean.Views.CleanerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:AuraClean.Converters"
              xmlns:helpers="clr-namespace:AuraClean.Helpers"
@@ -25,8 +26,8 @@
                     helpers:AnimationHelper.AnimateOnVisible="True"
                     helpers:AnimationHelper.StaggerIndex="0">
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <materialDesign:PackIcon Kind="Broom" Width="16" Height="16"
+                <Border Style="{StaticResource AuraPageIcon}" TextElement.Foreground="{DynamicResource AuraHueMint}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <fi:FluentIcon Kind="Broom" Width="16" Height="16"
                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <TextBlock Text="System Cleaner" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
@@ -74,7 +75,7 @@
             <Button Grid.Column="3"
                     Content="Select All"
                     Style="{StaticResource AuraGhostButton}"
-                    Foreground="{StaticResource AuraAccentTeal}"
+                    Foreground="{DynamicResource AuraAccentTeal}"
                     Command="{Binding SelectAllCommand}"
                     Margin="0,0,4,0" />
 
@@ -89,7 +90,7 @@
                     Command="{Binding CleanSelectedCommand}"
                     Visibility="{Binding HasResults, Converter={StaticResource BoolToVis}}">
                 <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="Broom" Margin="0,0,6,0" VerticalAlignment="Center" />
+                    <fi:FluentIcon Kind="Broom" Margin="0,0,6,0" VerticalAlignment="Center" />
                     <TextBlock Text="{Binding SmartCleanLabel}" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
@@ -100,7 +101,7 @@
                      Value="{Binding ProgressValue}"
                      Minimum="0" Maximum="100"
                      Visibility="{Binding IsAnalyzing, Converter={StaticResource BoolToVis}}"
-                     Foreground="{StaticResource AuraAccentTeal}"
+                     Foreground="{DynamicResource AuraAccentTeal}"
                      Height="4"
                      VerticalAlignment="Bottom"
                      Margin="0,0,0,-8"
@@ -123,13 +124,13 @@
                     </Style.Triggers>
                 </Style>
             </StackPanel.Style>
-            <materialDesign:PackIcon Kind="Broom"
+            <fi:FluentIcon Kind="Broom"
                                      Width="48" Height="48"
                                      HorizontalAlignment="Center"
                                      Foreground="{DynamicResource AuraTextMuted}"
                                      Opacity="0.5" />
             <TextBlock Text="No junk detected"
-                       FontSize="15" Margin="0,10,0,4"
+                       FontSize="{StaticResource AuraFontSizeMD}" Margin="0,10,0,4"
                        HorizontalAlignment="Center"
                        Foreground="{DynamicResource AuraTextSecondary}" />
             <TextBlock Text="Run a system scan to find cleanable files"
@@ -148,10 +149,11 @@
             <ItemsControl ItemsSource="{Binding Categories}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Style="{StaticResource AuraDataCard}" CornerRadius="8"
+                        <Border Style="{StaticResource AuraDataCard}" CornerRadius="4"
                                 Margin="0,0,0,8">
                             <Expander IsExpanded="{Binding IsExpanded}"
                                       Style="{StaticResource AuraGroupExpander}"
+                                      Tag="{Binding Name}"
                                       AutomationProperties.Name="{Binding Name}">
                                 <Expander.Header>
                                     <Grid>
@@ -269,22 +271,22 @@
                                                     </StackPanel>
 
                                                     <!-- Lock indicator -->
-                                                    <materialDesign:PackIcon Grid.Column="2"
+                                                    <fi:FluentIcon Grid.Column="2"
                                                                              Kind="Lock"
-                                                                             Foreground="{StaticResource AuraWarning}"
+                                                                             Foreground="{DynamicResource AuraWarning}"
                                                                              Visibility="{Binding IsLocked, Converter={StaticResource BoolToVis}}"
                                                                              AutomationProperties.Name="{Binding LockingProcess, StringFormat='Locked by: {0}'}"
                                                                              VerticalAlignment="Center"
                                                                              Margin="8,0">
                                                         <!-- ToolTip is object-typed: StringFormat on it is ignored, so format via the ToolTip's own ContentStringFormat -->
-                                                        <materialDesign:PackIcon.ToolTip>
+                                                        <fi:FluentIcon.ToolTip>
                                                             <ToolTip Content="{Binding LockingProcess}" ContentStringFormat="Locked by: {0}" />
-                                                        </materialDesign:PackIcon.ToolTip>
-                                                    </materialDesign:PackIcon>
+                                                        </fi:FluentIcon.ToolTip>
+                                                    </fi:FluentIcon>
 
                                                     <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Grid.Column="3"
                                                                Text="{Binding FormattedSize}"
-                                                               Foreground="{StaticResource AuraAccentTeal}"
+                                                               Foreground="{DynamicResource AuraAccentTeal}"
                                                                FontSize="12"
                                                                VerticalAlignment="Center"
                                                                MinWidth="60"
@@ -303,7 +305,7 @@
 
         <!-- Status Bar -->
         <Border Grid.Row="3" Style="{StaticResource AuraStatCard}"
-                CornerRadius="6" Margin="0,8,0,0">
+                CornerRadius="4" Margin="0,8,0,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -334,7 +336,7 @@
                                VerticalAlignment="Center"
                                Margin="0,0,16,0" />
                     <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding FormattedTotalSize}"
-                               Foreground="{StaticResource AuraAccentPurple}"
+                               Foreground="{DynamicResource AuraAccentPurple}"
                                FontSize="14"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center" />

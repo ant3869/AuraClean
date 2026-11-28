@@ -42,6 +42,12 @@ public static class LeftoverOwnershipEvaluator
     {
         if (item.Type == JunkType.OrphanedRegistryKey)
         {
+            // A product sharing the target's install folder is still installed: keep its entry.
+            var owner = OtherPrograms(target, installedPrograms)
+                .FirstOrDefault(p => IsUninstallEntryOf(item.Path, p));
+            if (owner != null)
+                return Blocked([], $"It is the uninstall entry of installed program '{owner.DisplayName}'.");
+
             return new OwnershipAssessment(OwnershipVerdict.Review,
                 [new LeftoverEvidence(EvidenceStrength.Medium,
                     "Registry entry matched by product identity; it is backed up before removal.")],
@@ -138,7 +144,19 @@ public static class LeftoverOwnershipEvaluator
     internal static bool IsSameEntry(InstalledProgram a, InstalledProgram b) =>
         ReferenceEquals(a, b) ||
         (!string.IsNullOrWhiteSpace(a.RegistryKeyPath) &&
+         a.RegistryHive == b.RegistryHive &&
          a.RegistryKeyPath.Equals(b.RegistryKeyPath, StringComparison.OrdinalIgnoreCase));
+
+    private static bool IsUninstallEntryOf(string candidate, InstalledProgram program)
+    {
+        var (hive, view, subKey, valueName) = RegistryScannerService.ParseKeyPath(candidate);
+        if (subKey == null || valueName != null || hive != program.RegistryHive ||
+            (hive == Microsoft.Win32.RegistryHive.LocalMachine && view != program.RegistryView))
+            return false;
+
+        static string Plain(string key) => key.Replace(@"WOW6432Node\", string.Empty, StringComparison.OrdinalIgnoreCase);
+        return Plain(subKey).Equals(Plain(program.RegistryKeyPath), StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>
     /// Every folder an installed program demonstrably occupies: its InstallLocation plus the
@@ -187,7 +205,7 @@ public static class LeftoverOwnershipEvaluator
     /// </summary>
     internal static string? UsableInstallLocation(InstalledProgram program) => UsableLocation(program.InstallLocation);
 
-    private static string? UsableLocation(string? rawPath)
+    internal static string? UsableLocation(string? rawPath)
     {
         var location = LongPathHelper.Canonicalize(rawPath);
         if (location == null || PathSafety.IsProtectedRoot(location) || PathSafety.IsWithinWindowsDirectory(location))

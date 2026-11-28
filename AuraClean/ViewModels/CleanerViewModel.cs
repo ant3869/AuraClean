@@ -27,6 +27,19 @@ public partial class JunkCategory : ObservableObject
         Items.CollectionChanged += OnItemsChanged;
     }
 
+    /// <summary>Adds many rows and syncs the header once; syncing per row is quadratic.</summary>
+    public void AddRange(IEnumerable<JunkItem> items)
+    {
+        _syncingSelection = true;
+        try
+        {
+            foreach (var item in items)
+                Items.Add(item);
+        }
+        finally { _syncingSelection = false; }
+        SyncSelectionState();
+    }
+
     public long TotalSize => Items.Sum(i => i.SizeBytes);
     public int ItemCount => Items.Count;
     public string FormattedTotalSize => FormatHelper.FormatBytes(TotalSize);
@@ -57,21 +70,30 @@ public partial class JunkCategory : ObservableObject
     /// </summary>
     public void SetBulkSelection(bool selected)
     {
-        foreach (var item in Items)
+        _syncingSelection = true;
+        try
         {
-            if (!selected || Services.CleanerExcludeStore.IsExcluded(item.Path))
-                item.IsSelected = false;
-            else if (Services.CleanupModePolicy.IsBulkSelectable(item.Type))
-                item.IsSelected = true;
-            // High-risk rows are left exactly as the user set them: bulk actions never select
-            // them, and Select All does not silently undo a deliberate per-row choice.
+            foreach (var item in Items)
+            {
+                if (!selected || Services.CleanerExcludeStore.IsExcluded(item.Path))
+                    item.IsSelected = false;
+                else if (Services.CleanupModePolicy.IsBulkSelectable(item.Type))
+                    item.IsSelected = true;
+                // High-risk rows are left exactly as the user set them: bulk actions never select
+                // them, and Select All does not silently undo a deliberate per-row choice.
+            }
         }
+        finally { _syncingSelection = false; }
         SyncSelectionState();
     }
 
     /// <summary>Updates the header checkbox to mirror the item selection without cascading.</summary>
     public void SyncSelectionState()
     {
+        // Inside a bulk operation: it syncs once when it finishes.
+        if (_syncingSelection)
+            return;
+
         _syncingSelection = true;
         try
         {
@@ -142,12 +164,12 @@ public partial class CleanerViewModel : ObservableObject
     {
         get
         {
-            if (!HasResults) return "CLEAN SELECTED";
+            if (!HasResults) return "Clean Selected";
             var selected = Categories.SelectMany(c => c.Items).Where(i => i.IsSelected).ToList();
-            if (selected.Count == 0) return "Select items to clean";
+            if (selected.Count == 0) return "Select Items to Clean";
             var totalSize = selected.Sum(i => i.SizeBytes);
-            var prefix = IsAdvancedMode ? "CLEAN" : "CLEAN SAFE ITEMS";
-            return $"{prefix} {selected.Count} ITEM{(selected.Count != 1 ? "S" : "")} · {FormatHelper.FormatBytes(totalSize)}";
+            var kind = IsAdvancedMode ? "" : "Safe ";
+            return $"Clean {selected.Count} {kind}Item{(selected.Count != 1 ? "s" : "")} · {FormatHelper.FormatBytes(totalSize)}";
         }
     }
 
@@ -305,9 +327,7 @@ public partial class CleanerViewModel : ObservableObject
                 .Select(g =>
                 {
                     var cat = new JunkCategory { Name = g.Key };
-                    foreach (var item in g.OrderByDescending(i => i.SizeBytes))
-                        cat.Items.Add(item);
-                    cat.SyncSelectionState();
+                    cat.AddRange(g.OrderByDescending(i => i.SizeBytes));
                     return cat;
                 })
                 .ToList();

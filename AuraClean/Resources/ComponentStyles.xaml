@@ -1,22 +1,28 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
                     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-                    xmlns:helpers="clr-namespace:AuraClean.Helpers">
+                    xmlns:helpers="clr-namespace:AuraClean.Helpers"
+                    xmlns:converters="clr-namespace:AuraClean.Converters">
+
+    <converters:HueBrushConverter x:Key="HueBrush" />
 
     <!-- ═══════════════════════════════════════════════════════════ -->
     <!--                                                             -->
-    <!--   AURACLEAN COMPONENT STYLES — OpenEval recipes             -->
+    <!--   AURACLEAN COMPONENT STYLES — Mission Control recipes      -->
     <!--                                                             -->
     <!--   Every color comes from DesignTokens.xaml through          -->
     <!--   DynamicResource so Auto / Light / Dark switch live.       -->
     <!--   Hover and active states fade dedicated layers (150ms,     -->
-    <!--   cubic-bezier(.2,0,0,1)); press scales to .96.             -->
+    <!--   cubic-bezier(.2,0,0,1)); press scales to .98. Colored     -->
+    <!--   actions glow: hue text on a 15% tint inside a 40% border, -->
+    <!--   25% on hover. Neutral actions sit on the card surface.    -->
     <!--                                                             -->
     <!--   SECTIONS                                                  -->
     <!--   1. Focus     — 2px accent outline                         -->
     <!--   2. Navigation — sidebar link with accent rail             -->
     <!--   3. Buttons   — primary, secondary, link, danger, icon     -->
-    <!--   4. Toggles   — checkbox hit target                        -->
+    <!--   4. Toggles   — checkbox (own template, no ripple)        -->
     <!--   5. Cards     — card, stat tile, data, hero, banners       -->
     <!--   6. Inputs    — search box                                 -->
     <!--   7. Text      — page title, eyebrow, KPI, mono             -->
@@ -37,8 +43,8 @@
                 <ControlTemplate>
                     <Border BorderBrush="{DynamicResource AuraAccent}"
                             BorderThickness="2"
-                            CornerRadius="8"
-                            Margin="-3"
+                            CornerRadius="7"
+                            Margin="-2"
                             SnapsToDevicePixels="True" />
                 </ControlTemplate>
             </Setter.Value>
@@ -48,9 +54,9 @@
 
     <!-- ═══════════════════════════════════════════ -->
     <!--  2. NAVIGATION                              -->
-    <!--  Muted link; hover = bg-elev blend + border; -->
-    <!--  active = accent-tinted fill + accent border -->
-    <!--  + accent-soft text + 2px glowing rail.      -->
+    <!--  Secondary text; hover = card fill + primary -->
+    <!--  text; active = card-hover fill + primary   -->
+    <!--  text, medium weight. No rail, no border.    -->
     <!-- ═══════════════════════════════════════════ -->
 
     <Style x:Key="AuraNavButton" TargetType="RadioButton">
@@ -71,32 +77,16 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Grid Margin="8,0" Background="Transparent">
+                    <Grid Margin="10,0" Background="Transparent">
                         <Border x:Name="HoverLayer"
                                 CornerRadius="{StaticResource AuraRadiusControl}"
-                                BorderThickness="1"
                                 Background="{DynamicResource AuraHoverBackground}"
-                                BorderBrush="{DynamicResource AuraHoverBorder}"
                                 Opacity="0" />
                         <Border x:Name="ActiveLayer"
                                 CornerRadius="{StaticResource AuraRadiusControl}"
-                                BorderThickness="1"
                                 Background="{DynamicResource AuraActiveBackground}"
-                                BorderBrush="{DynamicResource AuraActiveBorder}"
                                 Opacity="0" />
-                        <Border x:Name="Rail"
-                                Width="2"
-                                HorizontalAlignment="Left"
-                                Margin="0,6"
-                                CornerRadius="1"
-                                Background="{DynamicResource AuraAccentSoft}"
-                                Opacity="0">
-                            <Border.Effect>
-                                <DropShadowEffect ShadowDepth="0" BlurRadius="10" Opacity="0.48"
-                                                  Color="{DynamicResource AuraAccentSoftColor}" />
-                            </Border.Effect>
-                        </Border>
-                        <ContentPresenter Margin="12,0"
+                        <ContentPresenter Margin="10,0"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           RecognizesAccessKey="True" />
@@ -130,9 +120,6 @@
                                         <DoubleAnimation Storyboard.TargetName="ActiveLayer" Storyboard.TargetProperty="Opacity"
                                                          To="1" Duration="{StaticResource AuraMotionPanel}"
                                                          EasingFunction="{StaticResource AuraEaseControl}" />
-                                        <DoubleAnimation Storyboard.TargetName="Rail" Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="{StaticResource AuraMotionPanel}"
-                                                         EasingFunction="{StaticResource AuraEaseControl}" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>
@@ -142,13 +129,11 @@
                                         <DoubleAnimation Storyboard.TargetName="ActiveLayer" Storyboard.TargetProperty="Opacity"
                                                          To="0" Duration="{StaticResource AuraMotionControl}"
                                                          EasingFunction="{StaticResource AuraEaseControl}" />
-                                        <DoubleAnimation Storyboard.TargetName="Rail" Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="{StaticResource AuraMotionControl}"
-                                                         EasingFunction="{StaticResource AuraEaseControl}" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
-                            <Setter Property="Foreground" Value="{DynamicResource AuraAccentSoft}" />
+                            <Setter Property="Foreground" Value="{DynamicResource AuraTextBright}" />
+                            <Setter Property="FontWeight" Value="Medium" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5" />
@@ -165,8 +150,8 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="{DynamicResource AuraSegmentBorder}" />
         <Setter Property="Background" Value="{DynamicResource AuraShellBackground}" />
-        <Setter Property="CornerRadius" Value="10" />
-        <Setter Property="Padding" Value="4" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="3" />
         <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
 
@@ -186,12 +171,12 @@
                 <ControlTemplate TargetType="RadioButton">
                     <Grid Background="Transparent">
                         <Border x:Name="HoverLayer"
-                                CornerRadius="7" BorderThickness="1"
+                                CornerRadius="6" BorderThickness="1"
                                 Background="{DynamicResource AuraSegmentHoverBackground}"
                                 BorderBrush="{DynamicResource AuraSegmentHoverBorder}"
                                 Opacity="0" />
                         <Border x:Name="ActiveLayer"
-                                CornerRadius="7" BorderThickness="1"
+                                CornerRadius="6" BorderThickness="1"
                                 Background="{DynamicResource AuraSegmentActiveBackground}"
                                 BorderBrush="{DynamicResource AuraSegmentActiveBorder}"
                                 Opacity="0" />
@@ -224,7 +209,7 @@
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="ActiveLayer" Property="Opacity" Value="1" />
-                            <Setter Property="Foreground" Value="{DynamicResource AuraTextBright}" />
+                            <Setter Property="Foreground" Value="{DynamicResource AuraAccent}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5" />
@@ -246,7 +231,7 @@
     <Style x:Key="AuraButtonBase" TargetType="Button">
         <Setter Property="FocusVisualStyle" Value="{StaticResource AuraFocusVisual}" />
         <Setter Property="FontFamily" Value="{StaticResource AuraFontFamily}" />
-        <Setter Property="FontSize" Value="{StaticResource AuraFontSizeBody}" />
+        <Setter Property="FontSize" Value="{StaticResource AuraFontSizeLabel}" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Background" Value="Transparent" />
@@ -309,10 +294,10 @@
                                 <BeginStoryboard>
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
-                                                         To="0.96" Duration="{StaticResource AuraMotionFast}"
+                                                         To="0.98" Duration="{StaticResource AuraMotionFast}"
                                                          EasingFunction="{StaticResource AuraEaseControl}" />
                                         <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                                                         To="0.96" Duration="{StaticResource AuraMotionFast}"
+                                                         To="0.98" Duration="{StaticResource AuraMotionFast}"
                                                          EasingFunction="{StaticResource AuraEaseControl}" />
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -362,42 +347,48 @@
         </Setter>
     </Style>
 
-    <!-- Primary: flat accent fill, white text, 8px radius, 40px hit target -->
+    <!-- Primary ("Add item"): the accent glow — blue text on a 15% blue tint inside a 40% blue line -->
     <Style x:Key="AuraPrimaryButton" TargetType="Button" BasedOn="{StaticResource AuraButtonBase}">
-        <Setter Property="Background" Value="{DynamicResource AuraAccent}" />
-        <Setter Property="Foreground" Value="White" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="FontSize" Value="{StaticResource AuraFontSizeMD}" />
-        <Setter Property="MinHeight" Value="{StaticResource AuraHitTarget}" />
-        <Setter Property="Padding" Value="16,8" />
-        <Setter Property="helpers:ControlAssist.CornerRadius" Value="{StaticResource AuraRadiusAction}" />
-        <Setter Property="helpers:ControlAssist.HoverBackground" Value="{DynamicResource AuraPrimaryHoverOverlay}" />
-    </Style>
-
-    <!-- Secondary: filled surface, visible border and full-contrast text so it reads as a button -->
-    <Style x:Key="AuraSecondaryButton" TargetType="Button" BasedOn="{StaticResource AuraButtonBase}">
-        <Setter Property="Foreground" Value="{DynamicResource AuraTextBright}" />
-        <Setter Property="Background" Value="{DynamicResource AuraButtonBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AuraButtonBorder}" />
-        <Setter Property="helpers:ControlAssist.HoverBackground" Value="{DynamicResource AuraButtonHoverBackground}" />
-        <Setter Property="helpers:ControlAssist.HoverBorderBrush" Value="{DynamicResource AuraButtonHoverBorder}" />
-    </Style>
-
-    <!-- Ghost: the everyday secondary action (same recipe as Secondary) -->
-    <Style x:Key="AuraGhostButton" TargetType="Button" BasedOn="{StaticResource AuraSecondaryButton}" />
-
-    <!-- Link-ish action: accent-soft text on an accent-tinted surface -->
-    <Style x:Key="AuraOutlinedButton" TargetType="Button" BasedOn="{StaticResource AuraButtonBase}">
-        <Setter Property="Foreground" Value="{DynamicResource AuraAccentSoft}" />
         <Setter Property="Background" Value="{DynamicResource AuraAccentTint}" />
         <Setter Property="BorderBrush" Value="{DynamicResource AuraAccentLine}" />
+        <Setter Property="Foreground" Value="{DynamicResource AuraAccent}" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="14,7" />
         <Setter Property="helpers:ControlAssist.HoverBackground" Value="{DynamicResource AuraAccentStrong}" />
         <Setter Property="helpers:ControlAssist.HoverBorderBrush" Value="{DynamicResource AuraAccentLine}" />
     </Style>
 
-    <!-- Tone buttons: tone text, tone 10% fill, tone 38% border; stronger fill on hover.
-         Use to tell neighboring actions apart by meaning (accent / ok / warn / info / danger). -->
+    <!-- Neutral ("Sync", "Bulk add"): card fill, hairline, secondary text that brightens on hover -->
+    <Style x:Key="AuraSecondaryButton" TargetType="Button" BasedOn="{StaticResource AuraButtonBase}">
+        <Setter Property="Foreground" Value="{DynamicResource AuraTextSecondary}" />
+        <Setter Property="Background" Value="{DynamicResource AuraButtonBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AuraButtonBorder}" />
+        <Setter Property="helpers:ControlAssist.HoverBackground" Value="{DynamicResource AuraButtonHoverBackground}" />
+        <Setter Property="helpers:ControlAssist.HoverBorderBrush" Value="{DynamicResource AuraButtonHoverBorder}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource AuraTextBright}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="AuraGhostButton" TargetType="Button" BasedOn="{StaticResource AuraSecondaryButton}" />
+
+    <!-- Tone glows: the same recipe in each meaning's hue -->
+    <Style x:Key="AuraOutlinedButton" TargetType="Button" BasedOn="{StaticResource AuraPrimaryButton}">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="12,7" />
+    </Style>
+
     <Style x:Key="AuraAccentToneButton" TargetType="Button" BasedOn="{StaticResource AuraOutlinedButton}" />
+
+    <Style x:Key="AuraVioletButton" TargetType="Button" BasedOn="{StaticResource AuraButtonBase}">
+        <Setter Property="Foreground" Value="{DynamicResource AuraAccentPurple}" />
+        <Setter Property="Background" Value="{DynamicResource AuraVioletTint}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AuraVioletLine}" />
+        <Setter Property="helpers:ControlAssist.HoverBackground" Value="{DynamicResource AuraVioletStrong}" />
+        <Setter Property="helpers:ControlAssist.HoverBorderBrush" Value="{DynamicResource AuraVioletLine}" />
+    </Style>
 
     <Style x:Key="AuraOkButton" TargetType="Button" BasedOn="{StaticResource AuraButtonBase}">
         <Setter Property="Foreground" Value="{DynamicResource AuraOk}" />
@@ -423,12 +414,12 @@
         <Setter Property="helpers:ControlAssist.HoverBorderBrush" Value="{DynamicResource AuraInfoLine}" />
     </Style>
 
-    <!-- Danger: err tone for permanent, destructive actions -->
+    <!-- Danger ("Delete"): red text, red-950 tint, red-900 line -->
     <Style x:Key="AuraDangerButton" TargetType="Button" BasedOn="{StaticResource AuraButtonBase}">
         <Setter Property="Foreground" Value="{DynamicResource AuraErr}" />
-        <Setter Property="Background" Value="{DynamicResource AuraErrTint}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AuraErrLine}" />
-        <Setter Property="helpers:ControlAssist.HoverBackground" Value="{DynamicResource AuraErrStrong}" />
+        <Setter Property="Background" Value="{DynamicResource AuraErrPillFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AuraErrPillLine}" />
+        <Setter Property="helpers:ControlAssist.HoverBackground" Value="{DynamicResource AuraErrTint}" />
         <Setter Property="helpers:ControlAssist.HoverBorderBrush" Value="{DynamicResource AuraErrLine}" />
     </Style>
 
@@ -452,10 +443,95 @@
     <!--  4. TOGGLES                                 -->
     <!-- ═══════════════════════════════════════════ -->
 
-    <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
-        <Setter Property="MinWidth" Value="24" />
-        <Setter Property="MinHeight" Value="24" />
+    <!-- Implicit checkbox: a 16px squared box drawn here. MaterialDesign's version carries a ripple
+         larger than the box that tight rows and cells clipped. Checked = accent fill + ink tick;
+         indeterminate = ink dash. -->
+    <Style TargetType="CheckBox">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource AuraFocusVisual}" />
+        <Setter Property="Foreground" Value="{DynamicResource AuraTextPrimary}" />
+        <Setter Property="Background" Value="{DynamicResource AuraInputBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AuraCheckBorder}" />
+        <Setter Property="FontFamily" Value="{StaticResource AuraFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource AuraFontSizeBody}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="MinHeight" Value="20" />
+        <Setter Property="Padding" Value="8,0,0,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="Box"
+                                Width="16" Height="16"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                CornerRadius="4"
+                                BorderThickness="1"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}">
+                            <Grid>
+                                <Path x:Name="Tick"
+                                      Data="M2.5,7 L5.5,10 L11.5,3.5"
+                                      Stroke="{DynamicResource AuraOnAccent}"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      Visibility="Collapsed" />
+                                <Rectangle x:Name="Dash"
+                                           Width="8" Height="2"
+                                           Fill="{DynamicResource AuraOnAccent}"
+                                           Visibility="Collapsed" />
+                            </Grid>
+                        </Border>
+                        <ContentPresenter x:Name="Label"
+                                          Grid.Column="1"
+                                          Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          RecognizesAccessKey="True" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasContent" Value="False">
+                            <Setter TargetName="Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AuraTextSecondary}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource AuraAccentStrong}" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AuraAccent}" />
+                            <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="{x:Null}">
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource AuraAccentStrong}" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AuraAccent}" />
+                            <Setter TargetName="Dash" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- MaterialDesign pads every DataGrid cell 16px a side, which left the 42px checkbox columns
+         10px of room and cut the box in half. 10px padding fits it and reads denser. -->
+    <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+        <Setter Property="materialDesign:DataGridAssist.CellPadding" Value="10,8" />
+        <Setter Property="materialDesign:DataGridAssist.ColumnHeaderPadding" Value="10,8" />
+    </Style>
+
+    <!-- MaterialDesign prints a "3 / 4" counter under any TextBox with a MaxLength. Ours are short
+         numeric fields where the limit is a guard, not something to count toward. -->
+    <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="materialDesign:TextFieldAssist.CharacterCounterVisibility" Value="Collapsed" />
     </Style>
 
 
@@ -470,7 +546,7 @@
     <!--    AuraInteractiveCard — clickable card     -->
     <!-- ═══════════════════════════════════════════ -->
 
-    <!-- Card: blended bg-subtle surface, 12px radius -->
+    <!-- Card: bg-card rounded-xl border border-border p-4 -->
     <Style x:Key="AuraCard" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource AuraCardBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource AuraCardBorder}" />
@@ -480,20 +556,20 @@
         <Setter Property="SnapsToDevicePixels" Value="True" />
     </Style>
 
-    <!-- Stat tile: translucent over the page, 8px radius, compact -->
+    <!-- Stat tile: same card, label xxs uppercase muted, value text-2xl semibold -->
     <Style x:Key="AuraStatCard" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource AuraStatBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource AuraStatBorder}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource AuraRadiusAction}" />
-        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="CornerRadius" Value="{StaticResource AuraRadiusCard}" />
+        <Setter Property="Padding" Value="16" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
     </Style>
 
     <!-- Selected / starter card: accent-tinted border and fill -->
     <Style x:Key="AuraActionCard" TargetType="Border" BasedOn="{StaticResource AuraCard}">
         <Setter Property="Background" Value="{DynamicResource AuraSelectedBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AuraActiveBorder}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AuraAccentLine}" />
     </Style>
 
     <!-- Data card: lists, tables, data grids (flush, no padding) -->
@@ -511,7 +587,7 @@
         <Setter Property="Padding" Value="24" />
     </Style>
 
-    <!-- Interactive card: accent border on hover -->
+    <!-- Interactive card: border brightens on hover -->
     <Style x:Key="AuraInteractiveCard" TargetType="Border" BasedOn="{StaticResource AuraCard}">
         <Setter Property="Cursor" Value="Hand" />
         <Style.Triggers>
@@ -532,8 +608,8 @@
         <Setter Property="Padding" Value="0" />
     </Style>
 
-    <!-- Group expander: a shaded, accent-edged header band (chevron + title) above the rows it
-         owns, so a group's heading never blends into its content. Put it inside a flush card. -->
+    <!-- Group expander: a shaded header band (chevron + title) above the rows it owns, so a
+         group's heading never blends into its content. Put it inside a flush card. -->
     <Style x:Key="AuraGroupExpander" TargetType="Expander">
         <Setter Property="Foreground" Value="{DynamicResource AuraTextPrimary}" />
         <Setter Property="Background" Value="Transparent" />
@@ -552,32 +628,29 @@
                                       ContentStringFormat="{TemplateBinding HeaderStringFormat}"
                                       FocusVisualStyle="{StaticResource AuraFocusVisual}"
                                       Cursor="Hand"
-                                      Foreground="{DynamicResource AuraTextBright}"
+                                      Foreground="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource HueBrush}, ConverterParameter=Text}"
                                       AutomationProperties.Name="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}"
                                       AutomationProperties.HelpText="Show or hide this group">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
                                     <Border x:Name="Band"
-                                            Background="{DynamicResource AuraGroupHeaderBackground}"
-                                            BorderBrush="{DynamicResource AuraBorderSubtle}"
+                                            Background="{Binding Tag, RelativeSource={RelativeSource AncestorType=Expander}, Converter={StaticResource HueBrush}, ConverterParameter=Fill}"
+                                            BorderBrush="{Binding Tag, RelativeSource={RelativeSource AncestorType=Expander}, Converter={StaticResource HueBrush}, ConverterParameter=Line}"
                                             BorderThickness="0,0,0,1"
-                                            CornerRadius="7,7,0,0">
+                                            CornerRadius="11,11,0,0">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <!-- Accent edge marks the band as a heading -->
-                                            <Border Width="3" CornerRadius="1.5" Margin="0,8"
-                                                    Background="{DynamicResource AuraAccentSoft}" />
-                                            <materialDesign:PackIcon x:Name="Chevron" Grid.Column="1"
+                                            <fi:FluentIcon x:Name="Chevron" Grid.Column="1"
                                                                      Kind="ChevronDown" Width="18" Height="18"
-                                                                     Foreground="{DynamicResource AuraAccentSoft}"
-                                                                     Margin="10,0,10,0"
+                                                                     Foreground="{Binding Tag, RelativeSource={RelativeSource AncestorType=Expander}, Converter={StaticResource HueBrush}, ConverterParameter=Text}"
+                                                                     Margin="12,0,8,0"
                                                                      VerticalAlignment="Center"
                                                                      RenderTransformOrigin="0.5,0.5">
-                                            </materialDesign:PackIcon>
+                                            </fi:FluentIcon>
                                             <ContentPresenter Grid.Column="2" Margin="0,10,14,10"
                                                               VerticalAlignment="Center"
                                                               RecognizesAccessKey="True" />
@@ -585,7 +658,7 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Band" Property="Background" Value="{DynamicResource AuraGroupHeaderHover}" />
+                                            <Setter TargetName="Band" Property="Opacity" Value="0.85" />
                                         </Trigger>
                                         <Trigger Property="IsChecked" Value="False">
                                             <Setter TargetName="Chevron" Property="RenderTransform">
@@ -593,7 +666,7 @@
                                                     <RotateTransform Angle="-90" />
                                                 </Setter.Value>
                                             </Setter>
-                                            <Setter TargetName="Band" Property="CornerRadius" Value="7" />
+                                            <Setter TargetName="Band" Property="CornerRadius" Value="11" />
                                             <Setter TargetName="Band" Property="BorderThickness" Value="0" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
@@ -615,11 +688,10 @@
         </Setter>
     </Style>
 
-    <!-- Group title inside an AuraGroupExpander header: 14 semibold, full contrast -->
+    <!-- Group title inside an AuraGroupExpander header: the category lane label, in its hue -->
     <Style x:Key="AuraGroupTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="{StaticResource AuraFontSizeMD}" />
+        <Setter Property="FontSize" Value="{StaticResource AuraFontSizeLabel}" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource AuraTextBright}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
@@ -638,7 +710,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource AuraErrBannerBorder}" />
     </Style>
 
-    <!-- Page-header icon tile: 32px, accent-tinted -->
+    <!-- Page-header icon: a bare muted glyph in a 32px slot (no tinted tile) -->
     <Style x:Key="AuraPageIcon" TargetType="Border">
         <Setter Property="Width" Value="{StaticResource AuraIconBadgeSize}" />
         <Setter Property="Height" Value="{StaticResource AuraIconBadgeSize}" />
@@ -646,14 +718,14 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Background" Value="{DynamicResource AuraPageIconBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource AuraPageIconBorder}" />
-        <Setter Property="TextElement.Foreground" Value="{DynamicResource AuraAccentSoft}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource AuraTextMuted}" />
     </Style>
 
 
     <!-- ═══════════════════════════════════════════ -->
     <!--  6. INPUTS                                  -->
-    <!--  Page-colored field, 6px radius; focus =    -->
-    <!--  accent border + 3px 12% accent ring.       -->
+    <!--  Page-colored field, 4px radius; focus =    -->
+    <!--  accent border. No halo.                    -->
     <!-- ═══════════════════════════════════════════ -->
 
     <Style x:Key="AuraSearchBox" TargetType="TextBox">
@@ -673,14 +745,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
                     <Grid>
-                        <Border x:Name="Ring"
-                                Margin="-3"
-                                CornerRadius="9"
-                                BorderThickness="3"
-                                BorderBrush="{DynamicResource AuraFocusRing}"
-                                Opacity="0" />
                         <Border x:Name="Bd"
-                                CornerRadius="{StaticResource AuraRadiusControl}"
+                                CornerRadius="{StaticResource AuraRadiusBase}"
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}">
@@ -697,8 +763,7 @@
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AuraHoverBorder}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AuraAccent}" />
-                            <Setter TargetName="Ring" Property="Opacity" Value="1" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AuraFocusRing}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5" />
@@ -745,7 +810,7 @@
     <Style x:Key="AuraEyebrow" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource AuraFontFamily}" />
         <Setter Property="FontSize" Value="{StaticResource AuraFontSizeEyebrow}" />
-        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource AuraTextMuted}" />
     </Style>
 
@@ -770,8 +835,10 @@
         <Setter Property="Typography.SlashedZero" Value="True" />
     </Style>
 
-    <!-- KPI value: 18 mono semibold, tabular -->
-    <Style x:Key="AuraStatValue" TargetType="TextBlock" BasedOn="{StaticResource AuraMono}">
+    <!-- KPI value: 24 Outfit semibold, tabular -->
+    <Style x:Key="AuraStatValue" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource AuraFontFamily}" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
         <Setter Property="FontSize" Value="{StaticResource AuraFontSizeKpi}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource AuraTextBright}" />
@@ -799,45 +866,51 @@
     <!--  dot or icon plus text.                     -->
     <!-- ═══════════════════════════════════════════ -->
 
-    <!-- Status tag (accent by default): squared 4px corners, 18% tone fill, semibold tone text.
+    <!-- Status tag: tone text on the tone-950/40 fill inside a tone-900/40 line, 4px corners.
          Status is never color-only: the tag always carries a word ("Medium", "Dry run", "3 copies"). -->
     <Style x:Key="AuraPill" TargetType="Border">
         <Setter Property="CornerRadius" Value="{StaticResource AuraRadiusXS}" />
-        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="7,2" />
         <Setter Property="MinHeight" Value="20" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Background" Value="{DynamicResource AuraAccentStrong}" />
+        <Setter Property="Background" Value="{DynamicResource AuraAccentPillFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AuraAccentPillLine}" />
         <Setter Property="TextElement.Foreground" Value="{DynamicResource AuraAccentTagText}" />
         <Setter Property="TextElement.FontSize" Value="{StaticResource AuraFontSizeCaption}" />
         <Setter Property="TextElement.FontWeight" Value="SemiBold" />
     </Style>
 
     <Style x:Key="AuraPillOk" TargetType="Border" BasedOn="{StaticResource AuraPill}">
-        <Setter Property="Background" Value="{DynamicResource AuraOkStrong}" />
+        <Setter Property="Background" Value="{DynamicResource AuraOkPillFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AuraOkPillLine}" />
         <Setter Property="TextElement.Foreground" Value="{DynamicResource AuraOkTagText}" />
     </Style>
 
     <Style x:Key="AuraPillWarn" TargetType="Border" BasedOn="{StaticResource AuraPill}">
-        <Setter Property="Background" Value="{DynamicResource AuraWarnStrong}" />
+        <Setter Property="Background" Value="{DynamicResource AuraWarnPillFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AuraWarnPillLine}" />
         <Setter Property="TextElement.Foreground" Value="{DynamicResource AuraWarnTagText}" />
     </Style>
 
     <Style x:Key="AuraPillErr" TargetType="Border" BasedOn="{StaticResource AuraPill}">
-        <Setter Property="Background" Value="{DynamicResource AuraErrStrong}" />
+        <Setter Property="Background" Value="{DynamicResource AuraErrPillFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AuraErrPillLine}" />
         <Setter Property="TextElement.Foreground" Value="{DynamicResource AuraErrTagText}" />
     </Style>
 
     <Style x:Key="AuraPillInfo" TargetType="Border" BasedOn="{StaticResource AuraPill}">
-        <Setter Property="Background" Value="{DynamicResource AuraInfoStrong}" />
+        <Setter Property="Background" Value="{DynamicResource AuraInfoPillFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AuraInfoPillLine}" />
         <Setter Property="TextElement.Foreground" Value="{DynamicResource AuraInfoTagText}" />
     </Style>
 
     <!-- Pending / neutral tag -->
     <Style x:Key="AuraPillNeutral" TargetType="Border" BasedOn="{StaticResource AuraPill}">
-        <Setter Property="Background" Value="{DynamicResource AuraBgElev}" />
-        <Setter Property="TextElement.Foreground" Value="{DynamicResource AuraTextSecondary}" />
+        <Setter Property="Background" Value="{DynamicResource AuraBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AuraBorder}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource AuraTextMuted}" />
     </Style>
 
     <!-- Kept for compatibility; tags no longer use a status dot -->
@@ -856,16 +929,18 @@
         <Setter Property="CornerRadius" Value="{StaticResource AuraRadiusControl}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="8,3" />
-        <Setter Property="Background" Value="{DynamicResource AuraBgElev}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AuraBorderSubtle}" />
+        <Setter Property="Background" Value="{DynamicResource AuraBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AuraBorder}" />
     </Style>
 
-    <!-- Tag: small accent label for IDs and versions (pair with AuraMono text) -->
+    <!-- Tag: #tag chip — base fill, hairline, muted text (pair with AuraMono text) -->
     <Style x:Key="AuraTag" TargetType="Border">
         <Setter Property="CornerRadius" Value="{StaticResource AuraRadiusXS}" />
         <Setter Property="Padding" Value="6,2" />
-        <Setter Property="Background" Value="{DynamicResource AuraAccentTint}" />
-        <Setter Property="TextElement.Foreground" Value="{DynamicResource AuraAccentSoft}" />
+        <Setter Property="Background" Value="{DynamicResource AuraBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AuraBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource AuraTextMuted}" />
         <Setter Property="TextElement.FontSize" Value="{StaticResource AuraFontSizeXS}" />
     </Style>
 
@@ -874,7 +949,7 @@
     <!--  9. CHROME                                  -->
     <!-- ═══════════════════════════════════════════ -->
 
-    <!-- Thin 8px scrollbars: transparent track, bd thumb, fg-dim on hover -->
+    <!-- Thin scrollbars: transparent track, #2a2a32 thumb, #3a3a46 on hover -->
     <Style x:Key="AuraScrollBarThumb" TargetType="Thumb">
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="IsTabStop" Value="False" />
@@ -882,7 +957,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border x:Name="ThumbBd" CornerRadius="4" Background="{DynamicResource AuraScrollThumb}" />
+                    <Border x:Name="ThumbBd" CornerRadius="2" Background="{DynamicResource AuraScrollThumb}" />
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="ThumbBd" Property="Background" Value="{DynamicResource AuraScrollThumbHover}" />
@@ -913,8 +988,8 @@
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Width" Value="8" />
-        <Setter Property="MinWidth" Value="8" />
+        <Setter Property="Width" Value="6" />
+        <Setter Property="MinWidth" Value="6" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ScrollBar">
@@ -938,8 +1013,8 @@
             <Trigger Property="Orientation" Value="Horizontal">
                 <Setter Property="Width" Value="Auto" />
                 <Setter Property="MinWidth" Value="0" />
-                <Setter Property="Height" Value="8" />
-                <Setter Property="MinHeight" Value="8" />
+                <Setter Property="Height" Value="6" />
+                <Setter Property="MinHeight" Value="6" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ScrollBar">
@@ -963,7 +1038,7 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Tooltips: bg-elev, 7px radius, 11px text -->
+    <!-- Tooltips: card-hover, 6px radius, 11px text -->
     <Style TargetType="ToolTip">
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="HasDropShadow" Value="False" />
@@ -981,7 +1056,7 @@
                     <Border Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="7"
+                            CornerRadius="6"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter>
                             <ContentPresenter.Resources>

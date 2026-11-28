@@ -40,6 +40,7 @@ public static class CleanerSelectionIntegrityTests
         Section("Category sync never selects an unselected review-only item", TestCategorySyncDoesNotSelect);
         Section("High-risk policy table (WinSxS, Windows.old)", TestPolicyTable);
         Section("Select All skips high-risk rows but respects deliberate choices", TestSelectAllSkipsHighRisk);
+        Section("A very large category loads and bulk-selects without stalling", TestLargeCategoryIsFast);
         Section("Category-level bulk selection skips high-risk rows", TestCategoryLevelBulk);
         Section("Deliberate high-risk selection keeps count/size/label accurate", TestDeliberateSelectionKeepsTotalsAccurate);
         Section("Selection counts and sizes always equal the real selection (with an exclusion in force)",
@@ -58,6 +59,24 @@ public static class CleanerSelectionIntegrityTests
         try { WithSettings(new AppSettings(), test); }
         catch (Exception ex) { Check(false, $"Unexpected exception: {ex.GetType().Name}: {ex.Message}"); }
         Console.WriteLine();
+    }
+
+    private static void TestLargeCategoryIsFast()
+    {
+        var items = Enumerable.Range(0, 20_000)
+            .Select(i => new JunkItem { Type = JunkType.TempFile, Path = $@"C:\junk\{i}.tmp", SizeBytes = 1 })
+            .ToList();
+        var category = new JunkCategory { Name = "Temp" };
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        category.AddRange(items);
+        category.SetBulkSelection(false);
+        category.SetBulkSelection(true);
+        watch.Stop();
+
+        Check(category.ItemCount == 20_000 && category.IsAllSelected && items.All(i => i.IsSelected),
+            "20,000 rows are added and selected, and the header follows");
+        Check(watch.Elapsed < TimeSpan.FromSeconds(5), $"It takes seconds at most ({watch.ElapsedMilliseconds} ms)");
     }
 
     private static void Check(bool condition, string message)
@@ -153,12 +172,12 @@ public static class CleanerSelectionIntegrityTests
         var windowsOld = items.First(i => i.Type == JunkType.WindowsOld);
 
         int before = items.Count(i => i.IsSelected);
-        Check(vm.SmartCleanLabel.Contains($"{before} ITEM"), $"Label count matches the real selection before Select All ({vm.SmartCleanLabel})");
+        Check(vm.SmartCleanLabel.Contains($"Clean {before} Item"), $"Label count matches the real selection before Select All ({vm.SmartCleanLabel})");
 
         vm.SelectAllCommand.Execute(null);
         Check(!winsxs.IsSelected && !windowsOld.IsSelected, "Select All does NOT select WinSxS or Windows.old, even in Advanced mode");
         Check(items.Count(i => i.IsSelected) == before, "Select All changes nothing for already-selected routine rows (count unchanged)");
-        Check(vm.SmartCleanLabel.Contains($"{before} ITEM") && !vm.SmartCleanLabel.Contains("GB"), $"Label and size exclude high-risk rows ({vm.SmartCleanLabel})");
+        Check(vm.SmartCleanLabel.Contains($"Clean {before} Item") && !vm.SmartCleanLabel.Contains("GB"), $"Label and size exclude high-risk rows ({vm.SmartCleanLabel})");
 
         // Routine rows deselected by hand are re-selected by Select All; high-risk rows still are not.
         foreach (var t in items.Where(i => i.Type == JunkType.TempFile).Take(5)) t.IsSelected = false;
@@ -215,7 +234,7 @@ public static class CleanerSelectionIntegrityTests
         long beforeBytes = items.Where(i => i.IsSelected).Sum(i => i.SizeBytes);
 
         winsxs.IsSelected = true;
-        var expected = $"CLEAN {before + 1} ITEMS · " + AuraClean.Helpers.FormatHelper.FormatBytes(beforeBytes + WinSxSBytes);
+        var expected = $"Clean {before + 1} Items · " + AuraClean.Helpers.FormatHelper.FormatBytes(beforeBytes + WinSxSBytes);
         Check(vm.SmartCleanLabel == expected, $"Deliberately selecting WinSxS adds exactly its row to count and size ('{vm.SmartCleanLabel}')");
         Check(winsxs.IsHighRisk && !string.IsNullOrWhiteSpace(winsxs.RiskNote) && winsxs.RiskNote.Contains("DISM"), "The row carries a plain-language risk note for the UI");
         AssertWinSxSWording(winsxs.RiskNote, "inline row note");
@@ -367,7 +386,7 @@ public static class CleanerSelectionIntegrityTests
         void AssertLabel(string state)
         {
             var selected = items.Where(i => i.IsSelected).ToList();
-            var expected = $"CLEAN {selected.Count} ITEM{(selected.Count == 1 ? "" : "S")} · " +
+            var expected = $"Clean {selected.Count} Item{(selected.Count == 1 ? "" : "s")} · " +
                            AuraClean.Helpers.FormatHelper.FormatBytes(selected.Sum(i => i.SizeBytes));
             Check(vm.SmartCleanLabel == expected, $"{state}: label '{vm.SmartCleanLabel}' equals real selection '{expected}'");
         }
@@ -384,7 +403,7 @@ public static class CleanerSelectionIntegrityTests
         AssertLabel("After deselecting one row");
 
         vm.DeselectAllCommand.Execute(null);
-        Check(vm.SmartCleanLabel == "Select items to clean", "With nothing selected the label asks for a selection");
+        Check(vm.SmartCleanLabel == "Select Items to Clean", "With nothing selected the label asks for a selection");
 
         one.IsSelected = true;
         AssertLabel("Single selected row uses the singular form");

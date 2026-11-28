@@ -1,6 +1,7 @@
 <UserControl x:Class="AuraClean.Views.MemoryBoostView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fi="clr-namespace:AuraClean.Views.Controls"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:AuraClean.Converters"
              xmlns:helpers="clr-namespace:AuraClean.Helpers"
@@ -19,11 +20,11 @@
                     helpers:AnimationHelper.AnimateOnVisible="True"
                     helpers:AnimationHelper.StaggerIndex="0">
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource AuraPageIcon}" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <materialDesign:PackIcon Kind="Memory" Width="16" Height="16"
+                <Border Style="{StaticResource AuraPageIcon}" TextElement.Foreground="{DynamicResource AuraHueAmber}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <fi:FluentIcon Kind="Memory" Width="16" Height="16"
                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <TextBlock Text="Memory Optimizer" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
+                <TextBlock Text="RAM Booster" Style="{StaticResource AuraPageTitle}" VerticalAlignment="Center" />
             </StackPanel>
             <TextBlock Text="Trim memory held by idle background processes and clear the standby cache" Style="{StaticResource AuraPageSubtitle}" />
         </StackPanel>
@@ -38,7 +39,7 @@
 
             <!-- RAM Usage Gauge -->
             <Border Grid.Column="0" Style="{StaticResource AuraCard}"
-                    CornerRadius="12" Padding="24">
+                    CornerRadius="6" Padding="24">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                     <TextBlock Text="RAM Usage" FontSize="16" FontWeight="SemiBold"
                                Foreground="{DynamicResource AuraTextPrimary}"
@@ -50,12 +51,12 @@
                         <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}"
                                      Width="180" Height="180"
                                      Value="{Binding UsagePercent}" Minimum="0" Maximum="100"
-                                     Foreground="{StaticResource AuraAmber}"
+                                     Foreground="{DynamicResource AuraAmber}"
                                      IsIndeterminate="False" />
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                             <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding UsagePercent, StringFormat={}{0:F0}%}"
                                        FontSize="24" FontWeight="SemiBold"
-                                       Foreground="{StaticResource AuraAmber}"
+                                       Foreground="{DynamicResource AuraAmber}"
                                        HorizontalAlignment="Center" />
                             <TextBlock Text="in use"
                                        FontSize="13" Foreground="{DynamicResource AuraTextSecondary}"
@@ -73,12 +74,12 @@
                         <Grid Margin="0,4">
                             <TextBlock Text="Used" Foreground="{DynamicResource AuraTextSecondary}" />
                             <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding FormattedUsed}" HorizontalAlignment="Right"
-                                       Foreground="{StaticResource AuraWarning}" FontWeight="SemiBold" />
+                                       Foreground="{DynamicResource AuraWarning}" FontWeight="SemiBold" />
                         </Grid>
                         <Grid Margin="0,4">
                             <TextBlock Text="Available" Foreground="{DynamicResource AuraTextSecondary}" />
                             <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding FormattedAvailable}" HorizontalAlignment="Right"
-                                       Foreground="{StaticResource AuraSuccess}" FontWeight="SemiBold" />
+                                       Foreground="{DynamicResource AuraSuccess}" FontWeight="SemiBold" />
                         </Grid>
                     </StackPanel>
                 </StackPanel>
@@ -86,7 +87,7 @@
 
             <!-- Boost Results & Actions -->
             <Border Grid.Column="2" Style="{StaticResource AuraCard}"
-                    CornerRadius="12" Padding="24">
+                    CornerRadius="6" Padding="24">
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Boost Results" FontSize="16" FontWeight="SemiBold"
                                Foreground="{DynamicResource AuraTextPrimary}"
@@ -102,7 +103,7 @@
                                     <TextBlock Text="{Binding FreedLabel}" FontSize="12"
                                                Foreground="{DynamicResource AuraTextSecondary}" />
                                     <TextBlock FontFamily="{StaticResource AuraFontFamilyMono}" Typography.NumeralAlignment="Tabular" Text="{Binding FormattedFreed}" FontSize="24" FontWeight="SemiBold"
-                                               Foreground="{StaticResource AuraSuccess}" />
+                                               Foreground="{DynamicResource AuraSuccess}" />
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -134,16 +135,14 @@
                     </StackPanel>
 
                     <!-- Boost Button -->
-                    <Button Content="{materialDesign:PackIcon Kind=RocketLaunch}"
-                            Style="{StaticResource MaterialDesignFloatingActionButton}"
-                            Width="72" Height="72"
-                            Background="{DynamicResource AuraAccent}"
-                            Foreground="White" BorderThickness="0"
+                    <Button Style="{StaticResource AuraPrimaryButton}"
+                            Width="72" Height="72" Padding="0"
                             Command="{Binding BoostMemoryCommand}"
                             IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"
                             AutomationProperties.Name="Boost Memory"
                             HorizontalAlignment="Center"
                             ToolTip="One-Click Boost">
+                        <fi:FluentIcon Kind="RocketLaunch" Width="28" />
                     </Button>
                     <controls:TrackedText Text="Boost" FontSize="11" FontWeight="Medium"
                                           Foreground="{DynamicResource AuraAccentSoft}"
